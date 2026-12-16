@@ -483,6 +483,22 @@ function esWebpAnimado(buffer) {
         return buffer.includes(Buffer.from('ANIM'))
 }
 
+async function tieneStreamDeVideo(ruta) {
+        try {
+                await execFileAsync('ffmpeg', [
+                        '-v', 'error',
+                        '-i', ruta,
+                        '-map', '0:v:0',
+                        '-t', '0.05',
+                        '-f', 'null', '-'
+                ])
+
+                return true
+        } catch {
+                return false
+        }
+}
+
 async function normalizarColorVideo(rutaEntrada, rutaFija) {
         const filtros = [
                 'h264_metadata=matrix_coefficients=1:colour_primaries=1:transfer_characteristics=1:video_full_range_flag=0',
@@ -503,7 +519,7 @@ async function normalizarColorVideo(rutaEntrada, rutaFija) {
 
                         const estado = await fs.stat(rutaFija)
 
-                        if (estado.size > 0) return rutaFija
+                        if (estado.size > 0 && await tieneStreamDeVideo(rutaFija)) return rutaFija
                 } catch {}
         }
 
@@ -519,10 +535,10 @@ async function convertirVideoWebp(buffer) {
 
         let entradaFinal = rutaEntrada
 
-        const intentarCodificacion = async (fps, calidad) => {
+        const intentarCodificacion = async (ruta, fps, calidad) => {
                 await execFileAsync('ffmpeg', [
                         '-y',
-                        '-i', entradaFinal,
+                        '-i', ruta,
                         '-t', String(DURACION_MAXIMA),
                         '-vf', `fps=${fps},scale=512:512:force_original_aspect_ratio=decrease,format=rgba,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=#00000000,setsar=1`,
                         '-c:v', 'libwebp',
@@ -554,7 +570,13 @@ async function convertirVideoWebp(buffer) {
                 let webp = null
 
                 for (const [fps, calidad] of perfiles) {
-                        webp = await intentarCodificacion(fps, calidad)
+                        try {
+                                webp = await intentarCodificacion(entradaFinal, fps, calidad)
+                        } catch (error) {
+                                if (entradaFinal === rutaEntrada) throw error
+
+                                webp = await intentarCodificacion(rutaEntrada, fps, calidad)
+                        }
 
                         if (webp.length <= 880 * 1024) break
                 }
