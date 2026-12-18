@@ -131,12 +131,12 @@ global.channelInfo = {
     isForwarded: true,
     forwardedNewsletterMessageInfo: {
         get newsletterJid() {
-            const key = formatJid(typeof conn !== 'undefined' ? conn : global.conn);
+            const key = formatJid(global.conn);
             const custom = global.customBotConfigs.get(key);
             return custom?.channelJid || defaultChannel;
         },
         get newsletterName() {
-            return global.name(typeof conn !== 'undefined' ? conn : global.conn);
+            return global.name(global.conn);
         }
     }
 };
