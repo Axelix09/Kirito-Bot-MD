@@ -1,10 +1,13 @@
 import { generateWAMessageFromContent } from '@whiskeysockets/baileys';
 import * as pix from 'pixcore';
+import { dfail } from '../../core/event/dfail.js';
 
 let activeConn = null;
 
 export function initGlobals(connInstance) {
     activeConn = connInstance;
+
+    global.dfail = dfail;
 
     global.inapp = async ({ conn, chat, title = '★  ★', text = '▮on', buttonName = 'inapp_signup', buttonParams = {}, quoted } = {}) => {
         const client = conn || activeConn;
