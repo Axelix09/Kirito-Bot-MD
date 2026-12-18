@@ -1,6 +1,4 @@
 
-[![Architecture diagram of Axelix09/dix-bot](https://gitdiagram.com/Axelix09/dix-bot/diagram.png)](https://gitdiagram.com/Axelix09/dix-bot?utm_source=readme&utm_medium=picture)
-
 <!-- ◆ Kiriti-Bot-MD · README · Edición Black Swordsman ◆ -->
 
 <div align="center">
