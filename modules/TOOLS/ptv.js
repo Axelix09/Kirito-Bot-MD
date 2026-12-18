@@ -28,7 +28,7 @@ export const ptvCommand = {
                             isForwarded: true,
                             forwardingScore: 999,
                             forwardedNewsletterMessageInfo: {
-                                newsletterJid: '120363406846602793@newsletter',
+                                newsletterJid: '120363429339168954@newsletter',
                                 newsletterServerId: 100,
                                 newsletterName: name(conn)
                             }
@@ -40,7 +40,7 @@ export const ptvCommand = {
                                 remoteJid: m.chat,
                                 fromMe: false,
                                 id: 'A59B994B0AA8DC32D6ABC580A151A811',
-                                participant: '50432955554@s.whatsapp.net'
+                                participant: m.sender
                             },
                             message: {
                                 extendedTextMessage: {
@@ -49,21 +49,15 @@ export const ptvCommand = {
                                         isForwarded: true,
                                         forwardingScore: 999,
                                         forwardedNewsletterMessageInfo: {
-                                            newsletterJid: '120363406846602793@newsletter',
+                                            newsletterJid: '120363429339168954@newsletter',
                                             newsletterServerId: 100,
                                             newsletterName: 'Canal Oficial'
                                         },
                                         mentionedJid: [
-                                            "50432955554@s.whatsapp.net"
+                                            m.sender
                                         ],
-                                        participant: "50432955554@s.whatsapp.net",
-                                        stanzaId: "A59B994B0AA8DC32D6ABC580A151A811",
-                                        quotedMessage: {
-                                            contactMessage: {
-                                                displayName: "Deylin Eliac 🎧",
-                                                vcard: "BEGIN:VCARD\nVERSION:3.0\nN:;;;;\nFN:Deylin Eliac 🎧\nitem1.TEL;waid=50432955554:+504 3295-5554\nitem1.X-ABLabel:Celular\nPHOTO;BASE64:/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
-                                            }
-                                        }
+                                        participant: m.sender,
+                                        stanzaId: "A59B994B0AA8DC32D6ABC580A151A811"
                                     }
                                 }
                             }

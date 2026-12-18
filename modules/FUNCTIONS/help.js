@@ -141,7 +141,7 @@ export const menuCommand = {
                     menuText1 += `➥ ⋄ 𝚄𝚜𝚞𝚊𝚛𝚒𝚘 : @${senderJid.split('@')[0]}\n`;
                     menuText1 += `➥ ⋄ 𝙲𝚘𝚖𝚊𝚗𝚍𝚘𝚜: ${getTotalCommands()}\n`;
                     menuText1 += `➥ ⋄ 𝚄𝚙𝚝𝚒𝚖𝚎  : ${uptime}\n`;
-                    menuText1 += `➥ ⋄ 𝙰𝚙𝚒  : https://dixhub.one\n`;
+                    menuText1 += `➥ ⋄ 𝙲𝚊𝚗𝚊𝚕 : https://whatsapp.com/channel/0029VbET5srJZg4F7wo3BJ3F\n`;
                     menuText1 += `> www.dynlayer.xyz\n`;
 
                     let menuText = `${rmrText}\n\n`;
@@ -192,7 +192,7 @@ export const menuCommand = {
                             locationMessage: {
                                 degreesLatitude: 0,
                                 degreesLongitude: 0,
-                                url: 'https://dixhub.one',
+                                url: 'https://whatsapp.com/channel/0029VbET5srJZg4F7wo3BJ3F',
                                 name: getBotName(conn),
                                 address: getDeveloperName(),
                                 jpegThumbnail: thumbnailBuffer

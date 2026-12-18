@@ -4,7 +4,7 @@ import { promises as fs, readFileSync } from 'fs';
 import path from 'path';
 import FormData from 'form-data';
 
-const defaultChannel = '120363406846602793@newsletter';
+const defaultChannel = '120363429339168954@newsletter';
 const DEFAULT_STYLE_MARKER = 'default';
 
 global.customBotConfigs = global.customBotConfigs || new Map();

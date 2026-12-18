@@ -17,7 +17,6 @@ import { initPreview } from './src/utils/preview-link.js';
 import { initButtons } from './src/utils/buttons.js';
 import { initGlobals } from './src/utils/globals.js';
 import { printBanner, log, ask, pairingCard, onlineCard } from './src/utils/dix-ui.js';
-import { ensureApiKey } from './src/utils/apikey.js';
 import { initSerbotBridge, updateMainConn, loadSubBots } from './core/s/serbot-bridge.js';
 import { createKeyCache, closeLMDB } from './core/s/auth_lmdb.js';
 import { databaseManager } from './database/db_adapter.js';
@@ -105,7 +104,6 @@ console.warn = (...args) => log.warn(...args);
 console.error = (...args) => log.fail(...args);
 
 printBanner();
-await ensureApiKey();
 log.info('Iniciando bot...');
 
 await Promise.all([

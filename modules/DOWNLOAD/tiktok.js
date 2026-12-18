@@ -1,5 +1,4 @@
-import axios from 'axios';
-import { DAILY_LIMIT_MESSAGE, assertNoLimit, isLimitError } from '../../src/utils/dixLimit.js';
+import { socialDownload } from '../../src/scrapers/kirito.js';
 
 export const tiktokDownloadModule = {
     category: 'descargas',
@@ -18,41 +17,29 @@ export const tiktokDownloadModule = {
                 try {
                     await m.react("⏳");
 
-                    const { data: res } = await axios.get(`https://dixhub.one/v1/tiktok?url=${encodeURIComponent(args[0])}`, {
-                        headers: {
-                            'x-api-key': apikey,
-                            'Accept': 'application/json'
-                        }
-                    });
-
-                    assertNoLimit(res);
-
-                    if (!res || !res.success || !res.data) {
+                    const items = await socialDownload('tiktok', args[0]);
+                    const data = items[0];
+                    if (!data) {
                         await m.react("❌");
                         return m.reply("> ⚔ Error al procesar el enlace.");
                     }
 
-                    const data = res.data;
-
                     const caption = `♫ TIKTOK DOWNLOAD 𝄞\n\n` +
-                                    `✰ AUTOR: ${data.author || 'Anónimo'} (@${data.username || '---'})\n` +
-                                    `✎ TÍTULO: ${data.title || 'Sin descripción'}\n` +
-                                    `📅 PUBLICADO: ${data.published || '---'}\n\n` +
+                                    `✰ AUTOR: ${data.author?.name || data.author || 'Anónimo'}\n` +
+                                    `✎ TÍTULO: ${data.title || 'Sin descripción'}\n\n` +
                                     `⌬ ESTADÍSTICAS:\n` +
-                                    `◈ VISTAS: ${data.views || '0'}\n` +
-                                    `♡ LIKES: ${data.like || '0'}\n` +
-                                    `⌗ COMENTARIOS: ${data.comment || '0'}\n` +
-                                    `🔖 GUARDADOS: ${data.bookmark || '0'}`;
+                                    `◈ VISTAS: ${data.stats?.viewCount || '0'}\n` +
+                                    `♡ LIKES: ${data.stats?.likeCount || '0'}\n` +
+                                    `⌗ COMENTARIOS: ${data.stats?.commentCount || '0'}`;
 
-                    if (data.images && Array.isArray(data.images) && data.images.length > 0) {
+                    if (Array.isArray(data.images) && data.images.length > 0) {
                         await sendAlbum(conn, m.chat, data.images, {
                             caption: caption,
                             quoted: m
                         });
-                    } else if (data.video || data.video_hd || data.video_wm) {
-                        const videoUrl = data.video || data.video_hd || data.video_wm;
-                        await conn.sendMessage(m.chat, { 
-                            video: { url: videoUrl },
+                    } else if (data.url) {
+                        await conn.sendMessage(m.chat, {
+                            video: { url: data.url },
                             caption: caption,
                             fileName: `tiktok.mp4`,
                             mimetype: 'video/mp4'
@@ -65,7 +52,6 @@ export const tiktokDownloadModule = {
                     await m.react("✅");
                 } catch (e) {
                     await m.react("❌");
-                    if (isLimitError(e)) return m.reply(DAILY_LIMIT_MESSAGE);
                     console.error(e);
                     m.reply(`> ⚔ ERROR CRÍTICO: ${e.message}`);
                 }

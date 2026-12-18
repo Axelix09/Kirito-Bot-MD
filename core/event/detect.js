@@ -71,7 +71,7 @@ export async function observeEvents(conn) {
                         }
 
                         const botonesWelcome = [
-                            { text: 'HOLA SIGUE NUESTRO CANAL', url: 'https://whatsapp.com/channel/0029VbC195k9xVJWUtGQ2m29' }, { text: 'VER MENÚ', id: '.menu' }
+                            { text: 'HOLA SIGUE NUESTRO CANAL', url: 'https://whatsapp.com/channel/0029VbET5srJZg4F7wo3BJ3F' }, { text: 'VER MENÚ', id: '.menu' }
                         ];
 
                         const mentions = [userJid];
@@ -99,7 +99,7 @@ export async function observeEvents(conn) {
                         let txt = `╭──────────────┄\n│〉 ᴜꜱᴇʀ: ${whoTag}\n│〉 ꜱᴀᴄᴀᴅᴏ / ꜱᴀʟɪᴏ ᴅᴇ: ${groupName}\n│〉 ᴀᴄᴄɪᴏ́ɴ ᴘᴏʀ: ${authorTag}\n│〉 ꜱᴛᴀᴛᴜꜱ: ᴏꜰꜰʟɪɴᴇ\n┝──────────────┄\n┝➠  ᴅᴀᴛᴀ\n│ ɴᴏᴅᴏꜱ: [ ${memberCount} ]\n╰─────────────┄\n\n`;
 
                         const botonesRemove = [
-                            { text: 'VER CANAL', url: 'https://whatsapp.com/channel/0029VbC195k9xVJWUtGQ2m29' }
+                            { text: 'VER CANAL', url: 'https://whatsapp.com/channel/0029VbET5srJZg4F7wo3BJ3F' }
                         ];
 
                         const mentions = [userJid];
@@ -127,7 +127,7 @@ export async function observeEvents(conn) {
                         const txt = `╭──────────────┄\n│〉 ɴᴜᴇᴠᴏ ᴀᴅᴍɪɴ\n│〉 ᴜꜱᴇʀ: ${whoTag}\n│〉 ᴀꜱɪɢɴᴀᴅᴏ ᴘᴏʀ: ${authorTag}\n│〉 ɢʀᴜᴘᴏ: ${groupName}\n╰──────────────┄`;
 
                         const botonesPromote = [
-                            { text: 'VER CANAL', url: 'https://whatsapp.com/channel/0029VbC195k9xVJWUtGQ2m29' }
+                            { text: 'VER CANAL', url: 'https://whatsapp.com/channel/0029VbET5srJZg4F7wo3BJ3F' }
                         ];
 
                         const mentions = [userJid];
@@ -155,7 +155,7 @@ export async function observeEvents(conn) {
                         const txt = `╭──────────────┄\n│〉 ᴀᴅᴍɪɴ ʀᴇᴛɪʀᴀᴅᴏ\n│〉 ᴜꜱᴇʀ: ${whoTag}\n│〉 ʀᴇᴛɪʀᴀᴅᴏ ᴘᴏʀ: ${authorTag}\n│〉 ɢʀᴜᴘᴏ: ${groupName}\n╰──────────────┄`;
 
                         const botonesDemote = [
-                            { text: 'VER CANAL', url: 'https://whatsapp.com/channel/0029VbC195k9xVJWUtGQ2m29' }
+                            { text: 'VER CANAL', url: 'https://whatsapp.com/channel/0029VbET5srJZg4F7wo3BJ3F' }
                         ];
 
                         const mentions = [userJid];

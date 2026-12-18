@@ -74,12 +74,16 @@ export const menuGameCommand = {
                         }
                     }
 
-                    const thumb = typeof img === 'function' ? img(conn) : 'https://dixhub.one';
+                    const thumb = typeof img === 'function' ? img(conn) : null;
 
-                    await conn.sendMessage(m.chat, {
-                        image: { url: thumb },
-                        caption: txt.trim()
-                    }, { quoted: m });
+                    if (thumb) {
+                        await conn.sendMessage(m.chat, {
+                            image: { url: thumb },
+                            caption: txt.trim()
+                        }, { quoted: m });
+                    } else {
+                        await conn.reply(m.chat, txt.trim(), m);
+                    }
 
                 } catch (e) {
                     console.error(e);

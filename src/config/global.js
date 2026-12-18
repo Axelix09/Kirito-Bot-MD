@@ -20,11 +20,11 @@ const readApiKey = () => {
     }
 };
 
-global.apikey = readApiKey();
-global.ch = '120363406846602793@newsletter';
+global.apikey = readApiKey() || 'dix_free';
+global.ch = '120363429339168954@newsletter';
 global.rmr = String.fromCharCode(8206).repeat(850);
 
-global.owner = [['50432955554'], ['5216711089134'], ['15614809253'], ['59163069329'], ['155968113483985@lid'], ['155968113483985'], ['176742836768966']];
-global.dev1 = ['50432955554'];
-global.developer = 'Developed by Dix. ';
+global.owner = [];
+global.dev1 = [];
+global.developer = 'Powered by Axelix09';
 global.v = '5'

@@ -12,14 +12,17 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/eliac-d/dix-bot.git"
+    "url": "git+https://github.com/Axelix09/dix-bot.git"
   },
-  "author": "Powered by Dix",
+  "author": "Powered by Axelix09",
   "license": "MIT",
   "dependencies": {
     "@hapi/boom": "^10.0.1",
     "@napi-rs/canvas": "^1.0.2",
+    "@distube/ytdl-core": "5.2.3",
+    "@postfetch/core": "^0.15.0",
     "@whiskeysockets/baileys": "github:eliac-d/baileys#main",
+    "@xazepysk/scrapers": "^0.0.1",
     "axios": "^1.7.2",
     "chalk": "^5.3.0",
     "cheerio": "^1.2.0",
