@@ -22,8 +22,8 @@
 <img src="https://img.shields.io/badge/COMANDOS-150%2B-00c8ff?style=for-the-badge&logo=whatsapp&logoColor=00c8ff&labelColor=0b1222" alt="150+ comandos">
 <img src="https://img.shields.io/badge/ESTADO-24%2F7-3cff9e?style=for-the-badge&logo=pm2&logoColor=3cff9e&labelColor=0b1222" alt="24/7">
 
-<a href="https://github.com/Axelix09/dix-bot/stargazers"><img src="https://img.shields.io/github/stars/Axelix09/dix-bot?style=flat-square&logo=github&logoColor=white&label=stars&color=1f6feb&labelColor=0b1222" alt="Stars"></a>
-<a href="https://github.com/Axelix09/dix-bot/network/members"><img src="https://img.shields.io/github/forks/Axelix09/dix-bot?style=flat-square&logo=git&logoColor=white&label=forks&color=1f6feb&labelColor=0b1222" alt="Forks"></a>
+<a href="https://github.com/Axelix09/Kirito-Bot-MD/stargazers"><img src="https://img.shields.io/github/stars/Axelix09/Kirito-Bot-MD?style=flat-square&logo=github&logoColor=white&label=stars&color=1f6feb&labelColor=0b1222" alt="Stars"></a>
+<a href="https://github.com/Axelix09/Kirito-Bot-MD/network/members"><img src="https://img.shields.io/github/forks/Axelix09/Kirito-Bot-MD?style=flat-square&logo=git&logoColor=white&label=forks&color=1f6feb&labelColor=0b1222" alt="Forks"></a>
 <img src="https://img.shields.io/badge/licencia-MIT-1f6feb?style=flat-square&labelColor=0b1222" alt="MIT">
 
 <br/><br/>
@@ -265,7 +265,7 @@ Debe mostrar `v22` o superior.
 Copia el comando **completo**. Descarga, instala y enciende el bot automáticamente:
 
 ```bash
-git clone https://github.com/Axelix09/dix-bot.git && cd dix-bot && npm install && npm start
+git clone https://github.com/Axelix09/Kirito-Bot-MD.git && cd Kirito-Bot-MD && npm install && npm start
 ```
 
 Espera unos minutos. Al terminar, verás el mensaje de bienvenida del bot.
@@ -386,7 +386,7 @@ chmod +x ~/.termux/boot/kiriti.sh
 | ◎ | Ver la actividad | `pm2 logs kiriti` |
 | ↻ | Reiniciar | `pm2 restart kiriti` |
 | ■ | Apagar | `pm2 stop kiriti` |
-| ⇧ | Actualizar | `cd dix-bot && git pull && npm install && pm2 restart kiriti` |
+| ⇧ | Actualizar | `cd Kirito-Bot-MD && git pull && npm install && pm2 restart kiriti` |
 
 </div>
 
@@ -495,7 +495,7 @@ sudo apk add git nodejs npm
 Después instala el bot igual que en el FLOOR 03:
 
 ```bash
-git clone https://github.com/Axelix09/dix-bot.git && cd dix-bot && npm install && npm start
+git clone https://github.com/Axelix09/Kirito-Bot-MD.git && cd Kirito-Bot-MD && npm install && npm start
 ```
 
 </details>
@@ -550,7 +550,7 @@ docker run -it --name kiriti \
 Dentro del contenedor:
 
 ```bash
-git clone https://github.com/Axelix09/dix-bot.git .
+git clone https://github.com/Axelix09/Kirito-Bot-MD.git .
 npm install
 npm start
 ```
@@ -577,7 +577,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=TU_USUARIO
-WorkingDirectory=/ruta/a/dix-bot
+WorkingDirectory=/ruta/a/Kirito-Bot-MD
 ExecStart=/usr/bin/npm start
 Restart=always
 RestartSec=10
@@ -629,7 +629,7 @@ Ejecuta el comando que `pm2 startup` muestre en pantalla antes de `pm2 save`.
 
 <div align="center">
 
-<a href="https://github.com/Axelix09/dix-bot"><img src="https://img.shields.io/badge/REPOSITORIO-00c8ff?style=for-the-badge&logo=github&logoColor=00c8ff&labelColor=0b1222" alt="Repositorio"></a>
+<a href="https://github.com/Axelix09/Kirito-Bot-MD"><img src="https://img.shields.io/badge/REPOSITORIO-00c8ff?style=for-the-badge&logo=github&logoColor=00c8ff&labelColor=0b1222" alt="Repositorio"></a>
 <a href="https://whatsapp.com/channel/0029VbET5srJZg4F7wo3BJ3F"><img src="https://img.shields.io/badge/CANAL_OFFICIAL-25D366?style=for-the-badge&logo=whatsapp&logoColor=white&labelColor=0b1222" alt="Canal de WhatsApp"></a>
 
 <br/><br/>
@@ -649,4 +649,4 @@ Ejecuta el comando que `pm2 startup` muestre en pantalla antes de `pm2 save`.
 </div>
 
 
-[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/Axelix09/dix-bot?utm_source=readme&utm_medium=badge)
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/Axelix09/Kirito-Bot-MD?utm_source=readme&utm_medium=badge)

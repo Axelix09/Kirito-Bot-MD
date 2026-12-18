@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import chalk from 'chalk';
-import { box, ask, spinner, log, c } from './dix-ui.js';
+import { box, ask, spinner, log, c } from './kirito-ui.js';
 
 const FILE = path.resolve(process.cwd(), 'sessions', 'apikey.json');
 const VERIFY_URL = 'https://dixhub.one/v1/verify';
@@ -70,7 +70,7 @@ export async function ensureApiKey() {
         return saved;
     }
 
-    let pending = clean(process.env.DIX_APIKEY) || null;
+    let pending = clean(process.env.KIRITO_APIKEY || process.env.DIX_APIKEY) || null;
     if (!pending) showIntro();
 
     while (true) {

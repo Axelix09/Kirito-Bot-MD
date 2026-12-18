@@ -206,7 +206,7 @@ export async function getStylesList(botJid) {
     }
 }
 
-async function uploadToDixCdn(buffer) {
+async function uploadToCdn(buffer) {
     try {
         const form = new FormData();
         form.append('file', buffer, { filename: 'custom_avatar.jpg' });
@@ -222,7 +222,7 @@ async function uploadToDixCdn(buffer) {
         }
         return null;
     } catch (e) {
-        console.error("Error al subir imagen a Dix CDN:", e);
+        console.error("Error al subir imagen al CDN:", e);
         return null;
     }
 }
@@ -249,7 +249,7 @@ export async function setCustomBotConfig(botJid, options = {}) {
 
     let finalImageUrl = options.imageUrl || null;
     if (!finalImageUrl && options.imageBuffer) {
-        finalImageUrl = await uploadToDixCdn(options.imageBuffer);
+        finalImageUrl = await uploadToCdn(options.imageBuffer);
     }
 
     

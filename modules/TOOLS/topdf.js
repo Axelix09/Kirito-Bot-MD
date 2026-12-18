@@ -2,8 +2,8 @@ import fetch from "node-fetch";
 import { FormData, Blob } from "formdata-node";
 import { fileTypeFromBuffer } from "file-type";
 
-const DIX_API_KEY = apikey;
-const DIX_BASE    = 'https://dixhub.one';
+const KIRITO_API_KEY = apikey;
+const KIRITO_BASE    = 'https://dixhub.one';
 
 async function collectImageTargets(m, q) {
     let targets = [];
@@ -27,7 +27,7 @@ async function safeJson(res) {
     try { return await res.json(); } catch (_) { return null; }
 }
 
-export const dixCommands = {
+export const kiritoCommands = {
     category: 'tools',
     commands: {
         pdf: {
@@ -71,11 +71,11 @@ export const dixCommands = {
                         return m.reply("> ⚔ No se pudo procesar ninguna imagen.");
                     }
 
-                    const res = await fetch(`${DIX_BASE}/v1/pdf`, {
+                    const res = await fetch(`${KIRITO_BASE}/v1/pdf`, {
                         method: 'POST',
                         body: formData,
                         headers: {
-                            'x-api-key': DIX_API_KEY,
+                            'x-api-key': KIRITO_API_KEY,
                             'User-Agent': 'Drive-Client'
                         }
                     });
@@ -92,7 +92,7 @@ export const dixCommands = {
                         document: pdfBuffer,
                         mimetype: 'application/pdf',
                         fileName: `converted_${Date.now()}.pdf`,
-                        caption: `*── 「 DIX PDF 」 ──*\n\n▢ *Imágenes:* ${appended}\n\n> *Powered by Dix.*`
+                        caption: `*── 「 KIRITO PDF 」 ──*\n\n▢ *Imágenes:* ${appended}\n\n> *Powered by: Axelix09.*`
                     }, { quoted: m });
                     await m.react('✅');
 
@@ -127,11 +127,11 @@ export const dixCommands = {
                     const blob = new Blob([buffer], { type: 'application/pdf' });
                     formData.append('file', blob, `file_${Date.now()}.pdf`);
 
-                    const res = await fetch(`${DIX_BASE}/v1/pdfimg`, {
+                    const res = await fetch(`${KIRITO_BASE}/v1/pdfimg`, {
                         method: 'POST',
                         body: formData,
                         headers: {
-                            'x-api-key': DIX_API_KEY,
+                            'x-api-key': KIRITO_API_KEY,
                             'User-Agent': 'Drive-Client'
                         }
                     });
@@ -148,7 +148,7 @@ export const dixCommands = {
                         document: zipBuffer,
                         mimetype: 'application/zip',
                         fileName: `images_${Date.now()}.zip`,
-                        caption: `*── 「 DIX PDF → IMG 」 ──*\n\n> *Powered by Dix.*`
+                        caption: `*── 「 KIRITO PDF → IMG 」 ──*\n\n> *Powered by: Axelix09.*`
                     }, { quoted: m });
                     await m.react('✅');
 

@@ -7,7 +7,7 @@ export const uploadCommand = {
     commands: {
         upload: {
             name: 'upload',
-            alias: ['tourl', 'dixup'],
+            alias: ['tourl', 'kirup'],
             run: async (m, { conn, command }) => {
                 let targets = [];
 
@@ -77,7 +77,7 @@ export const uploadCommand = {
                     }
 
                     if (uploadedFiles.length > 0) {
-                        let txt = `*── 「 DIX.LAT CDN 」 ──*\n\n`;
+                        let txt = `*── 「 KIRITO CDN 」 ──*\n\n`;
 
                         if (uploadedFiles.length === 1) {
                             let result = uploadedFiles[0];
@@ -91,7 +91,7 @@ export const uploadCommand = {
                             txt += `\n`;
                         }
 
-                        txt += `> *Powered by Dix cdn - Deylin.*`;
+                        txt += `> *Powered by: Axelix09.*`;
 
                         await conn.sendMessage(m.chat, { text: txt }, { quoted: m });
                         await m.react('✅');

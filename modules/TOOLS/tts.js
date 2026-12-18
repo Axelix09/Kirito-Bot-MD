@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const DIX_HEADERS = {
+const KIRITO_HEADERS = {
     'x-api-key': apikey
 };
 
@@ -28,7 +28,7 @@ export const ttsCommand = {
 
                     if (!targetText || !targetText.trim()) {
                         const menuRes = await axios.get('https://dixhub.one/v1/tts', {
-                            headers: DIX_HEADERS
+                            headers: KIRITO_HEADERS
                         });
                         const data = menuRes.data;
 
@@ -67,7 +67,7 @@ export const ttsCommand = {
 
                     const response = await axios.get('https://dixhub.one/v1/tts', {
                         params: queryParams,
-                        headers: DIX_HEADERS,
+                        headers: KIRITO_HEADERS,
                         responseType: 'arraybuffer'
                     });
 

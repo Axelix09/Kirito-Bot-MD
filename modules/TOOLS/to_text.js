@@ -49,7 +49,7 @@ export const transcribeModule = {
 
                     if (!json || !json.success || !json.data || !json.data.text) {
                         await conn.sendMessage(m.chat, { react: { text: '❌', key: m.key } });
-                        return conn.reply(m.chat, 'Error en la respuesta de la API Dix Transcribe.', m);
+                        return conn.reply(m.chat, 'Error en la respuesta del servicio de transcripción.', m);
                     }
 
                     await conn.sendMessage(m.chat, { react: { text: '✅', key: m.key } });

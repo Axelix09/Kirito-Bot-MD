@@ -3,7 +3,7 @@ import axios from 'axios';
 
 const userSessions = new Map();
 
-async function enviarPromptDixDeepAI(text, userId) {
+async function enviarPromptDeepAI(text, userId) {
   let session = userSessions.get(userId) || {};
 
   const payload = {
@@ -124,7 +124,7 @@ export const gptCommand = {
         await m.react("⏳");
 
         try {
-          const respuestaDeepAI = await enviarPromptDixDeepAI(text, userId);
+          const respuestaDeepAI = await enviarPromptDeepAI(text, userId);
 
           if (!respuestaDeepAI) {
             throw new Error("Respuesta vacía de la IA");

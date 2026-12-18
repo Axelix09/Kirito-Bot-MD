@@ -22,7 +22,7 @@ function formatLyrics(title, artist, lyrics, extra = {}) {
   return txt;
 }
 
-async function getLyricsFromDix(query) {
+async function getLyrics(query) {
   try {
     const url = `https://dixhub.one/v1/letters?q=${encodeURIComponent(query)}&apikey=${apikey}`;
     const res = await fetch(url, { headers: HEADERS });
@@ -65,7 +65,7 @@ export const lyricsCommand = {
         await m.react('🔍');
 
         try {
-          const result = await getLyricsFromDix(text);
+          const result = await getLyrics(text);
 
           if (!result || !result.lyrics) {
             await m.react('✖️');

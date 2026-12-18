@@ -1,7 +1,7 @@
 import fetch from "node-fetch";
 
-const DIX_API_KEY = process.env.DIX_API_KEY || 'dix_hd9b9m2orplb';
-const DIX_BASE    = 'https://dixhub.one';
+const KIRITO_API_KEY = process.env.KIRITO_API_KEY || 'dix_hd9b9m2orplb';
+const KIRITO_BASE    = 'https://dixhub.one';
 
 function buildQuery(m, command, args, text) {
     if (Array.isArray(args) && args.length) return args.join(' ').trim();
@@ -34,13 +34,13 @@ export const gittrackerCommand = {
                 await m.react('🕒');
 
                 try {
-                    const endpoint = new URL(`${DIX_BASE}/v1/gittracker`);
+                    const endpoint = new URL(`${KIRITO_BASE}/v1/gittracker`);
                     endpoint.searchParams.set('q', query);
 
                     const res = await fetch(endpoint.toString(), {
                         method: 'GET',
                         headers: {
-                            'x-api-key': DIX_API_KEY,
+                            'x-api-key': KIRITO_API_KEY,
                             'User-Agent': 'Drive-Client'
                         }
                     });
@@ -58,7 +58,7 @@ export const gittrackerCommand = {
                     const samples = d.fileSamples   || [];
                     const stats   = d.stats         || {};
 
-                    let txt = `*── 「 DIX GIT TRACKER 」 ──*\n\n`;
+                    let txt = `*── 「 KIRITO GIT TRACKER 」 ──*\n\n`;
                     txt += `▢ *Consulta:* ${d.query}\n`;
                     txt += `▢ *Archivos:* ${stats.totalFilesMatched ?? samples.length}\n`;
                     txt += `▢ *Repos:* ${stats.totalUniqueRepositories ?? repos.length}\n\n`;

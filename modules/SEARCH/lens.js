@@ -60,7 +60,7 @@ export const lensCommand = {
                     const response = await fetch(apiUrl, {
                         method: 'GET',
                         headers: {
-                            'User-Agent': 'DixSystem-Client/1.0'
+                            'User-Agent': 'Kirito-Client/1.0'
                         }
                     });
 

@@ -80,8 +80,8 @@ export const downloadsModule = {
                     if (global.key) {
                         safeError = safeError.replace(new RegExp(global.key, 'g'), '***HIDDEN_KEY***');
                     }
-                    if (global.dixKey) {
-                        safeError = safeError.replace(new RegExp(global.dixKey, 'g'), '***HIDDEN_KEY***');
+                    if (global.apikey) {
+                        safeError = safeError.replace(new RegExp(global.apikey, 'g'), '***HIDDEN_KEY***');
                     }
                     safeError = safeError.replace(/https?:\/\/[^\s]+/g, '[URL]');
 
