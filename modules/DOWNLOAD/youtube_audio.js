@@ -1,7 +1,7 @@
 import * as pix from 'pixcore';
 import fetch from 'node-fetch';
 import { AUDIO_MAX_BYTES, downloadMediaToFile, cleanupMediaFile } from '../../src/utils/kirito-media.js';
-import { ytsearch, youtubeDownload } from '../../src/scrapers/kirito.js';
+import { ytsearch, youtubeDownload, youtubeFallbackToFile } from '../../src/scrapers/kirito.js';
 
 const UA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
 
@@ -44,7 +44,8 @@ async function descargarMusicaKirito(videoUrl) {
         downloadURL: data.url,
         filePath: data.filePath || null,
         tempDir: data.tempDir || null,
-        miniatura: data.miniatura || ''
+        miniatura: data.miniatura || '',
+        source: data.source || null
     };
 }
 
@@ -107,8 +108,16 @@ export const downloadsModule = {
                         try {
                             const scraperResult = await descargarMusicaKirito(videoUrl);
 
-                            const audioFile = scraperResult.filePath
-                                || (await downloadMediaToFile(scraperResult.downloadURL, AUDIO_MAX_BYTES)).path;
+                            let audioFile = null;
+                            let tempDir = scraperResult.tempDir || null;
+                            try {
+                                audioFile = scraperResult.filePath
+                                    || (await downloadMediaToFile(scraperResult.downloadURL, AUDIO_MAX_BYTES)).path;
+                            } catch (dlErr) {
+                                const fb = await youtubeFallbackToFile(videoUrl, true, AUDIO_MAX_BYTES, scraperResult.source);
+                                audioFile = fb.path;
+                                tempDir = fb.tempDir;
+                            }
 
                             const audioTitle = scraperResult.title || videoSearchResult.title;
                             const caption = `${audioTitle}`;
@@ -141,7 +150,7 @@ export const downloadsModule = {
                                     caption: caption
                                 }, { quoted: m });
                             }
-                            await cleanupMediaFile(audioFile, scraperResult.tempDir);
+                            await cleanupMediaFile(audioFile, tempDir);
                         } catch (parallelError) {
                             const errMsg = parallelError?.message || String(parallelError);
                             conn.reply(m.chat, `Error al procesar la descarga de audio: ${errMsg}`, m);

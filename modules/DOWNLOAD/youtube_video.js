@@ -44,7 +44,8 @@ async function descargarVideoKirito(videoUrl) {
         title: data.title,
         downloadURL: data.url,
         filePath: data.filePath || null,
-        tempDir: data.tempDir || null
+        tempDir: data.tempDir || null,
+        source: data.source || null
     };
 }
 
@@ -101,8 +102,16 @@ const ejecutarVideo = async (m, { conn, text, command, usedPrefix }) => {
             try {
                 const scraperResult = await descargarVideoKirito(videoUrl);
 
-                const videoFile = scraperResult.filePath
-                    || (await downloadMediaToFile(scraperResult.downloadURL, VIDEO_MAX_BYTES)).path;
+                let videoFile = null;
+                let tempDir = scraperResult.tempDir || null;
+                try {
+                    videoFile = scraperResult.filePath
+                        || (await downloadMediaToFile(scraperResult.downloadURL, VIDEO_MAX_BYTES)).path;
+                } catch (dlErr) {
+                    const fb = await youtubeFallbackToFile(videoUrl, false, VIDEO_MAX_BYTES, scraperResult.source);
+                    videoFile = fb.path;
+                    tempDir = fb.tempDir;
+                }
 
                 const videoTitle = scraperResult.title || videoSearchResult.title;
                 const caption = `${videoTitle}`;
@@ -136,7 +145,7 @@ const ejecutarVideo = async (m, { conn, text, command, usedPrefix }) => {
                         caption: caption
                     }, { quoted: m });
                 }
-                await cleanupMediaFile(videoFile, scraperResult.tempDir);
+                await cleanupMediaFile(videoFile, tempDir);
             } catch (parallelError) {
                 const errMsg = parallelError?.message || String(parallelError);
                 conn.reply(m.chat, `Error al procesar la descarga de video: ${errMsg}`, m);
