@@ -37,7 +37,8 @@ const categorySymbols = {
     'STICKER': '▣',
     'SUBBOTS': '↯',
     'PRIVADO': '▪',
-    'ADMIN': '♛'
+    'ADMIN': '♛',
+    'OWNER': '👑'
 };
 
 async function getOptimizedThumbnail(source) {
@@ -115,6 +116,14 @@ export const menuCommand = {
                     const db = readDb();
                     const isVipTrue = db.vip === true;
 
+                    const senderNumber = String(senderJid).split('@')[0].replace(/\D/g, '');
+                    const isSenderOwner = senderNumber && (global.owner || []).some((ownerItem) => {
+                        if (!ownerItem) return false;
+                        if (Array.isArray(ownerItem)) return ownerItem[0] ? ownerItem[0].replace(/\D/g, '') === senderNumber : false;
+                        if (typeof ownerItem === 'string') return ownerItem.replace(/\D/g, '') === senderNumber;
+                        return false;
+                    });
+
                     const categories = {};
                     if (global.commands) {
                         for (const [_, cmd] of global.commands.entries()) {
@@ -123,7 +132,8 @@ export const menuCommand = {
 
                             const isPrueba = cat.includes('PRUEBA') || folder.includes('PRUEBA') || folder.includes('MODULES%2FPRUEBA') || folder.includes('MODULES/PRUEBA');
 
-                            if (cat === 'OWNER' || isPrueba) continue;
+                            if (isPrueba) continue;
+                            if (cat === 'OWNER' && !isSenderOwner) continue;
 
                             if (isVipTrue && (cat === 'SUBBOTS' || folder === 'SUBBOTS')) continue;
 
@@ -178,7 +188,7 @@ export const menuCommand = {
                         menuText += `» *O escribe *menu all* para ver todos los comandos.*\n`;
                     }
 
-                    menuText += `\n> © Powered by ${getDeveloperName()}.`;
+                    menuText += `\n> © Powered by ${getDeveloperName().replace(/^Powered by\s*/i, '')}.`;
 
                     const rawBotImg = typeof global.img === 'function' ? global.img(conn) : null;
                     const thumbnailBuffer = await getOptimizedThumbnail(rawBotImg);
