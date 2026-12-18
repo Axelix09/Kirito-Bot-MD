@@ -22,112 +22,6 @@ if (!globalThis.__audioStickerSessions) {
 
 const sesiones = globalThis.__audioStickerSessions
 
-function modificarProto(p) {
-        const M = p?.Message
-        if (!M || M.__audioStickerPatchedV3) return
-
-        if (M.StickerMessage) {
-                const codificarStickerAnterior = M.StickerMessage.encode
-
-                M.StickerMessage.encode = function (mensaje, writer) {
-                        const audio = mensaje?.audioMessage
-
-                        if (audio && Object.prototype.hasOwnProperty.call(mensaje, 'audioMessage')) {
-                                delete mensaje.audioMessage
-                        }
-
-                        const w = codificarStickerAnterior.call(this, mensaje, writer)
-
-                        if (audio && M.AudioMessage) {
-                                mensaje.audioMessage = audio
-                                M.AudioMessage.encode(audio, w.uint32(210).fork()).ldelim()
-                        }
-
-                        return w
-                }
-
-                if (typeof M.StickerMessage.fromObject === 'function') {
-                        const convertirStickerAnterior = M.StickerMessage.fromObject
-
-                        M.StickerMessage.fromObject = function (objeto) {
-                                const mensaje = convertirStickerAnterior.call(this, objeto)
-
-                                if (objeto?.audioMessage) {
-                                        mensaje.audioMessage = M.AudioMessage?.fromObject
-                                                ? M.AudioMessage.fromObject(objeto.audioMessage)
-                                                : objeto.audioMessage
-                                }
-
-                                return mensaje
-                        }
-                }
-        }
-
-        const codificarMensajeAnterior = M.encode
-
-        M.encode = function (mensaje, writer) {
-                const audioSticker = mensaje?.audioStickerMessage
-
-                if (audioSticker) {
-                        if (Object.prototype.hasOwnProperty.call(mensaje, 'stickerMessage')) {
-                                delete mensaje.stickerMessage
-                        }
-
-                        if (Object.prototype.hasOwnProperty.call(mensaje, 'audioStickerMessage')) {
-                                delete mensaje.audioStickerMessage
-                        }
-                }
-
-                const w = codificarMensajeAnterior.call(this, mensaje, writer)
-
-                if (audioSticker && M.FutureProofMessage) {
-                        mensaje.audioStickerMessage = audioSticker
-                        M.FutureProofMessage.encode(audioSticker, w.uint32(1074).fork()).ldelim()
-                }
-
-                return w
-        }
-
-        if (typeof M.fromObject === 'function') {
-                const convertirMensajeAnterior = M.fromObject
-
-                M.fromObject = function (objeto) {
-                        const mensaje = convertirMensajeAnterior.call(this, objeto)
-
-                        if (objeto?.audioStickerMessage) {
-                                const interno = objeto.audioStickerMessage.message || objeto.audioStickerMessage
-
-                                if (interno?.stickerMessage && objeto.audioStickerMessage.message?.stickerMessage?.audioMessage) {
-                                        interno.stickerMessage.audioMessage = objeto.audioStickerMessage.message.stickerMessage.audioMessage
-                                }
-
-                                mensaje.audioStickerMessage = { message: interno }
-                                delete mensaje.stickerMessage
-
-                                if (interno) {
-                                        Object.setPrototypeOf(mensaje, interno)
-                                }
-                        }
-
-                        return mensaje
-                }
-        }
-
-        M.__audioStickerPatchedV3 = true
-}
-
-async function asegurarModificado() {
-        modificarProto(proto)
-
-        for (const paquete of ['kage-baileys', '@whiskeysockets/baileys', 'baileys']) {
-                try {
-                        const modulo = await import(paquete)
-
-                        if (modulo?.proto) modificarProto(modulo.proto)
-                        if (modulo?.default?.proto) modificarProto(modulo.default.proto)
-                } catch {}
-        }
-}
 
 function obtenerClaveSesion(m) {
         return `${m.chat}:${m.sender}`
@@ -589,8 +483,33 @@ async function convertirVideoWebp(buffer) {
         }
 }
 
-async function convertirImagenWebp(buffer) {
+async function convertirImagenWebp(buffer, segundos = 5) {
+        const idTemporal = randomBytes(6).toString('hex')
+
+        const rutaEntrada = path.join(os.tmpdir(), `as_img_${idTemporal}.bin`)
+        const rutaSalida = path.join(os.tmpdir(), `as_img_out_${idTemporal}.webp`)
+
         try {
+                await fs.writeFile(rutaEntrada, buffer)
+
+                await execFileAsync('ffmpeg', [
+                        '-y',
+                        '-loop', '1',
+                        '-t', String(Math.max(1, Math.min(segundos, DURACION_MAXIMA))),
+                        '-i', rutaEntrada,
+                        '-vf', 'fps=10,scale=512:512:force_original_aspect_ratio=decrease,format=rgba,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=#00000000,setsar=1',
+                        '-c:v', 'libwebp',
+                        '-lossless', '0',
+                        '-compression_level', '5',
+                        '-q:v', '75',
+                        '-an',
+                        '-loop', '0',
+                        '-f', 'webp',
+                        rutaSalida
+                ])
+
+                return await fs.readFile(rutaSalida)
+        } catch {
                 const sharp = (await import('sharp')).default
 
                 return await sharp(buffer, { animated: true })
@@ -606,31 +525,9 @@ async function convertirImagenWebp(buffer) {
                         })
                         .webp({ quality: 82 })
                         .toBuffer()
-        } catch {
-                const idTemporal = randomBytes(6).toString('hex')
-
-                const rutaEntrada = path.join(os.tmpdir(), `as_img_${idTemporal}.jpg`)
-                const rutaSalida = path.join(os.tmpdir(), `as_img_out_${idTemporal}.webp`)
-
-                try {
-                        await fs.writeFile(rutaEntrada, buffer)
-
-                        await execFileAsync('ffmpeg', [
-                                '-y',
-                                '-i', rutaEntrada,
-                                '-vf', 'scale=512:512:force_original_aspect_ratio=decrease,format=rgba,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=#00000000,setsar=1',
-                                '-c:v', 'libwebp',
-                                '-lossless', '0',
-                                '-q:v', '80',
-                                '-an',
-                                rutaSalida
-                        ])
-
-                        return await fs.readFile(rutaSalida)
-                } finally {
-                        await fs.unlink(rutaEntrada).catch(() => {})
-                        await fs.unlink(rutaSalida).catch(() => {})
-                }
+        } finally {
+                await fs.unlink(rutaEntrada).catch(() => {})
+                await fs.unlink(rutaSalida).catch(() => {})
         }
 }
 
@@ -641,6 +538,8 @@ async function crearStickerConExif(buffer, tipo, packname, author) {
                 webpOriginal = await convertirVideoWebp(buffer)
         } else if (tipo === 'image') {
                 webpOriginal = await convertirImagenWebp(buffer)
+        } else if (tipo === 'webp' && !esWebpAnimado(webpOriginal)) {
+                webpOriginal = await convertirImagenWebp(webpOriginal)
         }
 
         return await agregarExif(webpOriginal, packname, author)
@@ -729,8 +628,7 @@ async function crearMensajeAudio(cliente, buffer, extension, segundosAlternativo
         const { audioMessage } = await prepareWAMessageMedia(
                 {
                         audio: oggBuffer,
-                        mimetype: 'audio/ogg; codecs=opus',
-                        ptt: true
+                        mimetype: 'audio/ogg; codecs=opus'
                 },
                 {
                         upload: cliente.waUploadToServer
@@ -750,7 +648,7 @@ async function crearMensajeAudio(cliente, buffer, extension, segundosAlternativo
         )
 
         audioMessage.seconds = segundosFinales
-        audioMessage.ptt = true
+        audioMessage.ptt = false
         audioMessage.mimetype = 'audio/ogg; codecs=opus'
 
         if (!audioMessage.waveform || !audioMessage.waveform.length) {
@@ -761,30 +659,21 @@ async function crearMensajeAudio(cliente, buffer, extension, segundosAlternativo
 }
 
 async function enviarStickerConAudio(cliente, chat, bufferSticker, animado, mensajeAudio) {
-        await asegurarModificado()
-
         const preparado = await prepareWAMessageMedia(
                 {
                         sticker: bufferSticker,
-                        isAnimated: animado
+                        isAnimated: true
                 },
                 {
                         upload: cliente.waUploadToServer
                 }
         )
 
-        preparado.stickerMessage.isAnimated = Boolean(animado)
-        preparado.stickerMessage.audioMessage = mensajeAudio
+        const stickerMessage = preparado.stickerMessage
+        stickerMessage.isAnimated = true
+        stickerMessage.audioMessage = mensajeAudio
 
-        const carga = {
-                __proto__: preparado,
-                audioStickerMessage: {
-                        message: preparado
-                },
-                messageContextInfo: {
-                        messageSecret: randomBytes(32)
-                }
-        }
+        const carga = proto.Message.fromObject({ stickerMessage })
 
         await cliente.relayMessage(chat, carga, {})
 }
@@ -1042,8 +931,6 @@ async function ejecutarComandoAudioSticker(m, extra = {}) {
         await react('⏳')
 
         try {
-                await asegurarModificado()
-
                 const [paquetePersonalizado, autorPersonalizado] = textoIngresado.includes('|')
                         ? textoIngresado.split('|').map(s => s.trim())
                         : [textoIngresado, '']
