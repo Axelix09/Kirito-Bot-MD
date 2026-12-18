@@ -1,4 +1,5 @@
-import { VIDEO_MAX_BYTES, fetchMediaBuffer, sendVideoAsDocument } from '../../src/utils/kirito-media.js';
+import fsp from 'node:fs/promises';
+import { VIDEO_MAX_BYTES, VIDEO_DOCUMENT_LIMIT_BYTES, downloadMediaToFile } from '../../src/utils/kirito-media.js';
 
 export const twitterDownloadModule = {
     category: 'descargas',
@@ -69,27 +70,20 @@ export const twitterDownloadModule = {
                     const resolutionHint = aspect ? `${aspect[0]}x${aspect[1]}` : 'No disponible';
                     const bitrateStr = best.bitrate ? `${Math.round(best.bitrate / 1000)} kbps` : 'No disponible';
 
-                    const videoBuffer = await fetchMediaBuffer(videoUrl, VIDEO_MAX_BYTES, { 'user-agent': 'Mozilla/5.0' });
-                    const sizeMB = videoBuffer.length / (1024 * 1024);
+                    const { path: videoFile, size } = await downloadMediaToFile(videoUrl, VIDEO_MAX_BYTES, { 'user-agent': 'Mozilla/5.0' });
+                    const sizeMB = size / (1024 * 1024);
                     const sizeStr = `${sizeMB.toFixed(2)} MB`;
 
                     const caption = `\t\t\t 𝗫 𝗗𝗢𝗪𝗡𝗟𝗢𝗔𝗗𝗘𝗥\n\n> ღ *Autor:* ${authorName} ${authorHandle}\n> ✰ *Texto:* ${tweetText}\n> ⍰ *Duración:* ${durationStr}\n> ஐ *Resolución:* ${resolutionHint}\n> ✎ *Bitrate:* ${bitrateStr}\n> ❖ *Tamaño:* ${sizeStr}\n> ♡ *Enlace:* ${url}\n\n`;
 
-                    if (sendVideoAsDocument(videoBuffer)) {
-                        await conn.sendMessage(m.chat, {
-                            document: videoBuffer,
-                            caption: caption,
-                            fileName: `x_video_${tweetId}.mp4`,
-                            mimetype: 'video/mp4'
-                        }, { quoted: m });
-                    } else {
-                        await conn.sendMessage(m.chat, {
-                            video: videoBuffer,
-                            caption: caption,
-                            fileName: `x_video_${tweetId}.mp4`,
-                            mimetype: 'video/mp4'
-                        }, { quoted: m });
-                    }
+                    const asDocument = size > VIDEO_DOCUMENT_LIMIT_BYTES;
+                    await conn.sendMessage(m.chat, {
+                        [asDocument ? 'document' : 'video']: { url: videoFile },
+                        caption: caption,
+                        fileName: `x_video_${tweetId}.mp4`,
+                        mimetype: 'video/mp4'
+                    }, { quoted: m });
+                    await fsp.rm(videoFile, { force: true }).catch(() => {})
 
                     if (m.react) await m.react("✅");
 

@@ -100,14 +100,14 @@ const ejecutarVideo = async (m, { conn, text, command, usedPrefix }) => {
         (async () => {
             try {
                 const scraperResult = await descargarVideoKirito(videoUrl);
-                const downloadUrl = scraperResult.downloadURL;
 
-                const workerResponse = await dispatchMediaTask({ type: 'download_buffer', url: downloadUrl, maxBytes: VIDEO_MAX_BYTES });
-                if (!workerResponse || !workerResponse.buffer) throw new Error('Error al descargar el búfer de video desde el worker.');
+                const videoFile = scraperResult.filePath
+                    || (await downloadMediaToFile(scraperResult.downloadURL, VIDEO_MAX_BYTES)).path;
 
                 const videoTitle = scraperResult.title || videoSearchResult.title;
                 const caption = `${videoTitle}`;
-                const sendAsDocument = isDocument || sendVideoAsDocument(workerResponse.buffer);
+                const videoSize = (await fsp.stat(videoFile)).size;
+                const sendAsDocument = isDocument || videoSize > VIDEO_DOCUMENT_LIMIT_BYTES;
 
                 if (sendAsDocument) {
                     let processedThumbnail = Buffer.alloc(0);

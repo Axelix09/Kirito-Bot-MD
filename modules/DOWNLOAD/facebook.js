@@ -1,5 +1,6 @@
 import { socialDownload } from '../../src/scrapers/kirito.js';
-import { VIDEO_MAX_BYTES, fetchMediaBuffer, sendVideoAsDocument } from '../../src/utils/kirito-media.js';
+import fsp from 'node:fs/promises';
+import { VIDEO_MAX_BYTES, VIDEO_DOCUMENT_LIMIT_BYTES, downloadMediaToFile } from '../../src/utils/kirito-media.js';
 
 export const facebookDownloadModule = {
     category: 'descargas',
@@ -31,14 +32,15 @@ export const facebookDownloadModule = {
                             caption: caption
                         }, { quoted: m })
                     } else {
-                        const videoBuffer = await fetchMediaBuffer(media.url, VIDEO_MAX_BYTES);
-                        const asDocument = sendVideoAsDocument(videoBuffer);
+                        const { path: videoFile, size } = await downloadMediaToFile(media.url, VIDEO_MAX_BYTES);
+                        const asDocument = size > VIDEO_DOCUMENT_LIMIT_BYTES;
                         await conn.sendMessage(m.chat, {
-                            [asDocument ? 'document' : 'video']: videoBuffer,
+                            [asDocument ? 'document' : 'video']: { url: videoFile },
                             caption: caption,
                             fileName: `fb_video.mp4`,
                             mimetype: 'video/mp4'
                         }, { quoted: m })
+                        await fsp.rm(videoFile, { force: true }).catch(() => {})
                     }
 
                     if (m.react) await m.react("✅")

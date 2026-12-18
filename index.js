@@ -1,3 +1,4 @@
+import { cleanOrphanTmp } from './src/utils/kirito-tmp.js';
 import './src/config/index.js';
 import { platform } from 'process';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -423,6 +424,7 @@ global.reload = async function (restatConn) {
     });
 };
 
+cleanOrphanTmp();
 await global.reload();
 
 global.modules = new Map();
