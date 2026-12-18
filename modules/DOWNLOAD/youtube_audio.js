@@ -39,10 +39,13 @@ async function buscarYouTubeKirito(query) {
 
 async function descargarMusicaKirito(videoUrl) {
     const data = await youtubeDownload(videoUrl, 'audio');
-    if (!data?.url) throw new Error('No se encontró el enlace de descarga.');
+    if (!data?.url && !data?.filePath) throw new Error('No se encontró el enlace de descarga.');
     return {
         title: data.title,
-        downloadURL: data.url
+        downloadURL: data.url,
+        filePath: data.filePath || null,
+        tempDir: data.tempDir || null,
+        miniatura: data.miniatura || ''
     };
 }
 
@@ -125,7 +128,7 @@ export const downloadsModule = {
                                 }
 
                                 await conn.sendMessage(m.chat, {
-                                    document: workerResponse.buffer,
+                                    document: audioBuffer,
                                     mimetype: 'audio/mpeg',
                                     fileName: `${audioTitle}.mp3`,
                                     caption: caption,
@@ -134,12 +137,13 @@ export const downloadsModule = {
                                 }, { quoted: m });
                             } else {
                                 await conn.sendMessage(m.chat, {
-                                    audio: workerResponse.buffer,
+                                    audio: audioBuffer,
                                     mimetype: 'audio/mpeg',
                                     ptt: false,
                                     caption: caption
                                 }, { quoted: m });
                             }
+                            await cleanupMediaFile(scraperResult.filePath, scraperResult.tempDir);
                         } catch (parallelError) {
                             const errMsg = parallelError?.message || String(parallelError);
                             conn.reply(m.chat, `Error al procesar la descarga de audio: ${errMsg}`, m);

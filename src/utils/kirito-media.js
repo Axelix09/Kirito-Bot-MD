@@ -1,3 +1,5 @@
+import fsp from 'node:fs/promises';
+
 export const AUDIO_MAX_BYTES = 500 * 1048576;
 export const VIDEO_MAX_BYTES = 800 * 1048576;
 export const VIDEO_DOCUMENT_LIMIT_BYTES = 50 * 1048576;
@@ -57,4 +59,9 @@ export function isOversizedMedia(buffer, maxBytes) {
 
 export function sendVideoAsDocument(buffer) {
     return buffer.length > VIDEO_DOCUMENT_LIMIT_BYTES;
+}
+
+export async function cleanupMediaFile(filePath, tempDir) {
+    if (filePath) await fsp.unlink(filePath).catch(() => {});
+    if (tempDir) await fsp.rm(tempDir, { recursive: true, force: true }).catch(() => {});
 }

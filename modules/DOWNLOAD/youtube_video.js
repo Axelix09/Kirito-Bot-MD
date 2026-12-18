@@ -39,10 +39,12 @@ async function buscarYouTubeKirito(query) {
 
 async function descargarVideoKirito(videoUrl) {
     const data = await youtubeDownload(videoUrl, 'video');
-    if (!data?.url) throw new Error('No se encontró el enlace de descarga.');
+    if (!data?.url && !data?.filePath) throw new Error('No se encontró el enlace de descarga.');
     return {
         title: data.title,
-        downloadURL: data.url
+        downloadURL: data.url,
+        filePath: data.filePath || null,
+        tempDir: data.tempDir || null
     };
 }
 
@@ -120,7 +122,7 @@ const ejecutarVideo = async (m, { conn, text, command, usedPrefix }) => {
                     }
 
                     await conn.sendMessage(m.chat, {
-                        document: workerResponse.buffer,
+                        document: videoBuffer,
                         mimetype: 'video/mp4',
                         fileName: `${videoTitle}.mp4`,
                         caption: caption,
@@ -129,11 +131,12 @@ const ejecutarVideo = async (m, { conn, text, command, usedPrefix }) => {
                     }, { quoted: m });
                 } else {
                     await conn.sendMessage(m.chat, {
-                        video: workerResponse.buffer,
+                        video: videoBuffer,
                         mimetype: 'video/mp4',
                         caption: caption
                     }, { quoted: m });
                 }
+                await cleanupMediaFile(scraperResult.filePath, scraperResult.tempDir);
             } catch (parallelError) {
                 const errMsg = parallelError?.message || String(parallelError);
                 conn.reply(m.chat, `Error al procesar la descarga de video: ${errMsg}`, m);
