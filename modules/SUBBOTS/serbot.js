@@ -96,9 +96,6 @@ export const serbotCommand = {
                     const activeCount = await getSubBotCount();
 
                     if (activeCount >= MAX_SUBBOTS) {
-                        const botones = [
-                            { text: 'Donar', url: 'https://www.dynlayer.xyz/' }
-                        ];
                         const opciones = {
                             title: "亗  CAPACIDAD LLENA  亗",
                             footer: developer,
@@ -109,7 +106,7 @@ export const serbotCommand = {
                         return await conn.sendButtonMessage(m.chat, `No hay espacios disponibles para más subbots.
 
 Puedes apoyar realizando una donación o contribución voluntaria para ayudarnos a aumentar la capacidad del servidor y activar más subbots. ¡Cualquier aporte nos ayuda a mantener el servicio activo!
-`, botones, opciones);
+`, [], opciones);
                     }
 
                     let hasUsername = false;

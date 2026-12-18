@@ -142,7 +142,6 @@ export const menuCommand = {
                     menuText1 += `➥ ⋄ 𝙲𝚘𝚖𝚊𝚗𝚍𝚘𝚜: ${getTotalCommands()}\n`;
                     menuText1 += `➥ ⋄ 𝚄𝚙𝚝𝚒𝚖𝚎  : ${uptime}\n`;
                     menuText1 += `➥ ⋄ 𝙲𝚊𝚗𝚊𝚕 : https://whatsapp.com/channel/0029VbET5srJZg4F7wo3BJ3F\n`;
-                    menuText1 += `> www.dynlayer.xyz\n`;
 
                     let menuText = `${rmrText}\n\n`;
 
