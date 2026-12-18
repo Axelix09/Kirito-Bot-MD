@@ -21,7 +21,7 @@
     "@napi-rs/canvas": "^1.0.2",
     "@distube/ytdl-core": "5.2.3",
     "@postfetch/core": "^0.15.0",
-    "@whiskeysockets/baileys": "github:eliac-d/baileys#main",
+    "@whiskeysockets/baileys": "^7.2.4",
     "@xazepysk/scrapers": "^0.0.1",
     "axios": "^1.7.2",
     "chalk": "^5.3.0",
