@@ -1,6 +1,16 @@
-import axios from 'axios';
 import fetch from "node-fetch";
 import { dispatchMediaTask } from '../../src/workers/workerPool.js';
+import { generateBrat, generateBratVideo } from '../../src/scrapers/brat.js';
+
+const TEMAS = ['green', 'white', 'black', 'pink', 'blue', 'red', 'yellow', 'purple', 'orange', 'gray'];
+const ALIAS_TEMA = { rojo: 'red', rosa: 'pink', azul: 'blue', negro: 'black', blanco: 'white', verde: 'green', amarillo: 'yellow', morado: 'purple', naranja: 'orange', gris: 'gray' };
+
+function resolverTema(entrada) {
+    const [primera, ...resto] = String(entrada || '').trim().split(/\s+/);
+    const tema = TEMAS.find((t) => t === (primera || '').toLowerCase() || ALIAS_TEMA[(primera || '').toLowerCase()]);
+    const texto = tema ? resto.join(' ').trim() : entrada;
+    return { tema: tema || (ALIAS_TEMA[(primera || '').toLowerCase()] || null), texto };
+}
 
 export const bratCommand = {
     category: 'sticker',
@@ -11,16 +21,21 @@ export const bratCommand = {
             run: async (m, { conn, text }) => {
                 try {
                     let txt = text ? text : (m.quoted && m.quoted.text ? m.quoted.text : null);
-                    if (!txt) return m.reply(`> *✎ Ingresa un texto.*`);
+                    if (!txt) return m.reply(`> *✎ Ingresa un texto.*\n> *Opcional:* brat verde hola (tema + texto)`);
 
                     await m.react('🕓');
 
-                    const endpoint = `https://bratapi-ochre.vercel.app/api/v1/generate?text=${encodeURIComponent(txt)}`;
-                    const response = await axios.get(endpoint, { responseType: 'arraybuffer', timeout: 30000 });
-                    const buffer = Buffer.from(response.data, 'binary');
+                    const { tema, texto: finalText } = resolverTema(txt);
+                    if (!finalText) return m.reply(`> *✎ Ingresa un texto.*`);
+
+                    if (finalText.length > 100) {
+                        return m.reply(`> *⚠️ Texto muy largo.* Máximo 100 caracteres.`);
+                    }
+
+                    const buffer = await generateBrat(finalText, tema || 'white');
 
                     if (!buffer.length) {
-                        throw new Error('La API de brat devolvió un contenido vacío.');
+                        throw new Error('El scraper brat devolvió un contenido vacío.');
                     }
 
                     const uint8Array = new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
@@ -36,10 +51,10 @@ export const bratCommand = {
                         throw new Error("El subproceso Brat devolvió un contenido vacío.");
                     }
 
-                    await conn.sendMessage(m.chat, { 
+                    await conn.sendMessage(m.chat, {
                         sticker: workerResult.buffer,
                         contextInfo: {
-                            forwardingScore: 1, 
+                            forwardingScore: 1,
                             isForwarded: true,
                             ...channelInfo
                         }
@@ -58,13 +73,22 @@ export const bratCommand = {
             run: async (m, { conn, text }) => {
                 try {
                     let txt = text ? text : (m.quoted && m.quoted.text ? m.quoted.text : null);
-                    if (!txt) return m.reply(`> *✎ Ingresa un texto.*`);
+                    if (!txt) return m.reply(`> *✎ Ingresa un texto.*\n> *Opcional:* bratvid verde hola (tema + texto)`);
 
                     await m.react('🕓');
 
-                    const endpoint = `https://skyzxu-brat.hf.space/brat-animated?text=${encodeURIComponent(txt)}`;
-                    const response = await axios.get(endpoint, { responseType: 'arraybuffer' });
-                    const buffer = Buffer.from(response.data, 'binary');
+                    const { tema, texto: finalText } = resolverTema(txt);
+                    if (!finalText) return m.reply(`> *✎ Ingresa un texto.*`);
+
+                    if (finalText.length > 100) {
+                        return m.reply(`> *⚠️ Texto muy largo.* Máximo 100 caracteres.`);
+                    }
+
+                    const buffer = await generateBratVideo(finalText, tema || 'white');
+
+                    if (!buffer.length) {
+                        throw new Error('El scraper brat devolvió un contenido vacío.');
+                    }
 
                     const uint8Array = new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
 
@@ -79,10 +103,10 @@ export const bratCommand = {
                         throw new Error("El subproceso Bratvid devolvió un contenido vacío.");
                     }
 
-                    await conn.sendMessage(m.chat, { 
+                    await conn.sendMessage(m.chat, {
                         sticker: workerResult.buffer,
                         contextInfo: {
-                            forwardingScore: 1, 
+                            forwardingScore: 1,
                             isForwarded: true,
                             ...channelInfo
                         }
