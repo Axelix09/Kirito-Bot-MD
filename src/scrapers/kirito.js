@@ -1,8 +1,8 @@
 /*
  * Scraper principal de descargas para Kirito-Bot-MD, portado del stack de ZenBot para Kirito-Bot-MD.
- * Cadena de YouTube estilo ZenBot: SSYouTube (principal) + DK ytdl (respaldo
- * local con ffmpeg) + API de dixhub como último fallback. postfetch/xazepysk
- * para redes sociales y spotify-downloader.net para Spotify.
+ * YouTube: solo scrapers — SSYouTube (principal) + DK ytdl (respaldo local con ffmpeg).
+ * Redes sociales (facebook/instagram/tiktok): API de dix (principal) + postfetch/xazepysk (respaldo).
+ * Spotify: API de dix (principal) + spotify-downloader.net (respaldo).
  */
 
 import axios from 'axios';
@@ -123,24 +123,88 @@ async function ssyoutubeInfo(videoUrl) {
     };
 }
 
-async function dixFallback(videoUrl, esAudio) {
-    const tipo = esAudio ? 'mp3' : 'mp4';
-    const apiUrl = `https://dixhub.one/v1/ytdl?url=${encodeURIComponent(videoUrl)}&type=${tipo}&apikey=${global.apikey || 'dix_free'}`;
-    const response = await axios.get(apiUrl, { timeout: 30000, headers: { 'User-Agent': UA } });
-    const data = assertNoLimit(response.data);
-    if (data?.success && data?.data?.downloadURL) {
-        return {
-            url: data.data.downloadURL,
-            title: data.data.title || 'Video de YouTube',
-            canal: 'YouTube',
-            duracion: '-',
-            miniatura: '',
-            quality: esAudio ? 'MP3' : 'video',
-            source: 'dixhub'
-        };
+/* ---------- API de dix: principal para redes sociales y Spotify ---------- */
+
+const dixApi = async (ruta, params = {}) => {
+    const { data } = await axios.get(`https://dixhub.one/v1/${ruta}`, {
+        params: { apikey: global.apikey || 'dix_free', ...params },
+        timeout: 30000,
+        headers: { 'x-api-key': global.apikey || 'dix_free', Accept: 'application/json', 'User-Agent': UA }
+    });
+    return assertNoLimit(data);
+};
+
+const dixSocial = async (plataforma, url) => {
+    const json = await dixApi(plataforma, { url });
+    if (!json?.success || !json?.data) throw new Error(json?.message || `La API de dix no devolvió datos para ${plataforma}`);
+
+    if (plataforma === 'tiktok') {
+        const d = json.data;
+        const video = d.video || d.video_hd || d.video_wm || null;
+        const images = Array.isArray(d.images) && d.images.length ? d.images : null;
+        if (!video && !images) throw new Error('La API de dix no devolvió un medio descargable');
+        return [{
+            platform: 'tiktok',
+            title: d.title || 'TikTok video',
+            url: video,
+            images,
+            thumb: d.cover || null,
+            music: d.music || null,
+            author: (d.author || d.username) ? { name: d.author || d.username } : null,
+            stats: {
+                viewCount: d.views ?? null,
+                likeCount: d.like ?? null,
+                commentCount: d.comment ?? null,
+                shareCount: d.bookmark ?? null
+            }
+        }];
     }
-    throw new Error(data?.message || 'La API de dix no devolvió el enlace de descarga');
-}
+
+    const media = Array.isArray(json.data.data) ? json.data.data : [];
+    const items = media
+        .filter((m) => m?.url)
+        .sort((a, b) => Number(Boolean(a.shouldRender)) - Number(Boolean(b.shouldRender)))
+        .map((m) => ({
+            platform: plataforma,
+            title: plataforma === 'facebook' ? 'Video de Facebook' : `Instagram ${m.type || 'media'}`,
+            url: m.url,
+            kind: m.type || 'video',
+            quality: m.resolution || null
+        }));
+    if (!items.length) throw new Error('La API de dix no devolvió medios descargables');
+    return items;
+};
+
+const dixSpotifySearch = async (query, limit) => {
+    const json = await dixApi('s/spotify', { q: query, limit });
+    const results = json?.data?.results;
+    if (!json?.success || !Array.isArray(results) || !results.length) throw new Error(json?.message || 'La API de dix no devolvió resultados');
+    return results
+        .filter((r) => r?.link)
+        .map((r) => ({
+            title: r.title || 'Desconocido',
+            artist: r.artist || 'Desconocido',
+            album: r.album || '-',
+            duration: r.duration || '-',
+            year: String(r.year || ''),
+            image: r.image || null,
+            link: r.link
+        }));
+};
+
+const dixSpotifyDl = async (url) => {
+    const json = await dixApi('d/spotify', { url });
+    if (!json?.success || !json?.data?.downloadURL) throw new Error(json?.message || 'La API de dix no devolvió la descarga');
+    return [{
+        title: json.data.title || 'Pista de Spotify',
+        artist: json.data.artist || '',
+        album: json.data.album || '',
+        url: json.data.downloadURL,
+        thumb: json.data.image || null,
+        duration: null,
+        quality: 'MP3'
+    }];
+};
 
 export async function youtubeDownload(query, type = 'video') {
     const esAudio = type === 'audio';
@@ -201,17 +265,10 @@ export async function youtubeDownload(query, type = 'video') {
         dkError = error;
     }
 
-    try {
-        return await dixFallback(videoUrl, esAudio);
-    } catch (dixError) {
-        if (dixError instanceof KiritoLimitError) {
-            throw new Error(DAILY_LIMIT_MESSAGE);
-        }
-        throw new Error(
-            `No se pudo descargar de YouTube. SSYouTube: ${ssError?.message || ssError} | ` +
-            `ytdl: ${dkError?.message || dkError} | dix: ${dixError?.message || dixError}`
-        );
-    }
+    throw new Error(
+        `No se pudo descargar de YouTube. SSYouTube: ${ssError?.message || ssError} | ` +
+        `ytdl: ${dkError?.message || dkError}`
+    );
 }
 
 /* Descarga a archivo con respaldo real: si la descarga de una fuente falla
@@ -234,15 +291,6 @@ export async function youtubeFallbackToFile(videoUrl, esAudio, maxBytes, exclude
         } catch (e) {
             errores.push(`ytdl: ${e.message || e}`);
         }
-    }
-
-    try {
-        const d = await dixFallback(url, esAudio);
-        const dl = await downloadMediaToFile(d.url, maxBytes);
-        return { path: dl.path, tempDir: null, title: d.title, source: 'dixhub' };
-    } catch (e) {
-        if (e instanceof KiritoLimitError) throw e;
-        errores.push(`dix: ${e.message || e}`);
     }
 
     throw new Error(`No se pudo descargar de YouTube con los respaldos. ${errores.join(' | ')}`);
@@ -315,8 +363,17 @@ const esSocialUrl = (url, plataforma) => {
     return (hosts[plataforma] || /.*/).test(String(url || ''));
 };
 
+const DIX_SOCIAL_PLATAFORMAS = new Set(['facebook', 'instagram', 'tiktok']);
+
 export async function socialDownload(plataforma, url, limit = 10) {
     if (!esSocialUrl(url, plataforma)) throw new Error(`La URL no es de ${plataforma}`);
+
+    if (DIX_SOCIAL_PLATAFORMAS.has(plataforma)) {
+        try {
+            return await dixSocial(plataforma, url);
+        } catch {}
+    }
+
     try {
         return await socialDl(url, limit);
     } catch (errorPrincipal) {
@@ -378,6 +435,10 @@ async function esperarJobSpotify(id) {
 }
 
 export async function spotifyDl(url, limit = 10) {
+    try {
+        return await dixSpotifyDl(url);
+    } catch {}
+
     let job;
     try {
         const { data } = await spotifyClient.post('/api/convert/',
@@ -410,6 +471,11 @@ export async function spotifyDl(url, limit = 10) {
 }
 
 export async function spotifySearchText(query, limit = 1) {
+    try {
+        const viaDix = await dixSpotifySearch(String(query || '').trim(), limit);
+        if (viaDix.length) return viaDix;
+    } catch {}
+
     const { data: tokenData } = await axios.get('https://open.spotify.com/get_access_token', {
         params: { reason: 'transport', productType: 'embed' },
         headers: { 'User-Agent': UA },
