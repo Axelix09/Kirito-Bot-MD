@@ -1,5 +1,5 @@
 import fetch from 'node-fetch'
-import { DAILY_LIMIT_MESSAGE, assertNoLimit, isLimitError } from '../../src/utils/dixLimit.js';
+import { DAILY_LIMIT_MESSAGE, assertNoLimit, isLimitError } from '../../src/utils/kiritoLimit.js';
 
 const getMimeFromFormat = (format) => {
     const map = {

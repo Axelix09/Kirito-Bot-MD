@@ -10,18 +10,18 @@ https://dixhub.one/p#tienda
 *웃 Usuario:*
 * ✎ Esta acción solo puede realizarla el dueño de la instancia. Avisa al administrador del bot o intenta de nuevo más tarde, ya que el límite se restablece automáticamente.`;
 
-export class DixLimitError extends Error {
+export class KiritoLimitError extends Error {
     constructor() {
-        super('DIX_DAILY_LIMIT');
-        this.name = 'DixLimitError';
+        super('KIRITO_DAILY_LIMIT');
+        this.name = 'KiritoLimitError';
     }
 }
 
 export const isDailyLimit = (data) => Boolean(data) && data.success === false && Number(data.code) === 429;
 
-export const isLimitError = (error) => error instanceof DixLimitError || isDailyLimit(error?.response?.data);
+export const isLimitError = (error) => error instanceof KiritoLimitError || isDailyLimit(error?.response?.data);
 
 export const assertNoLimit = (data) => {
-    if (isDailyLimit(data)) throw new DixLimitError();
+    if (isDailyLimit(data)) throw new KiritoLimitError();
     return data;
 };

@@ -16,7 +16,7 @@ import { observeEvents } from './core/event/detect.js';
 import { initPreview } from './src/utils/preview-link.js';
 import { initButtons } from './src/utils/buttons.js';
 import { initGlobals } from './src/utils/globals.js';
-import { printBanner, log, ask, pairingCard, onlineCard } from './src/utils/dix-ui.js';
+import { printBanner, log, ask, pairingCard, onlineCard } from './src/utils/kirito-ui.js';
 import { initSerbotBridge, updateMainConn, loadSubBots } from './core/s/serbot-bridge.js';
 import { createKeyCache, closeLMDB } from './core/s/auth_lmdb.js';
 import { databaseManager } from './database/db_adapter.js';

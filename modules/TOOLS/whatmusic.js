@@ -2,7 +2,7 @@ import fetch from 'node-fetch';
 import FormData from 'form-data';
 
 
-const DIX_API_KEY = apikey;
+const KIRITO_API_KEY = apikey;
 
 async function identifySong(buffer, filename = 'audio.mp3', mimetype = 'audio/mpeg') {
   const form = new FormData();
@@ -11,7 +11,7 @@ async function identifySong(buffer, filename = 'audio.mp3', mimetype = 'audio/mp
   const res = await fetch('https://dixhub.one/v1/shazam', {
     method: 'POST',
     headers: {
-      'x-api-key': DIX_API_KEY,
+      'x-api-key': KIRITO_API_KEY,
       ...form.getHeaders()
     },
     body: form

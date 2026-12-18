@@ -1,5 +1,5 @@
 import { spotifyDl, spotifySearchText } from '../../src/scrapers/kirito.js';
-import { isLimitError } from '../../src/utils/dixLimit.js';
+import { isLimitError } from '../../src/utils/kiritoLimit.js';
 
 export const spotifyDownloadModule = {
     category: 'descargas',

@@ -72,19 +72,47 @@ function toTransferable(buf) {
     return out;
 }
 
+const IDLE_TIMEOUT = 45000;
+const DOWNLOAD_TOTAL_TIMEOUT = 300000;
+
 async function fetchBuffer(url, headers = {}, maxBytes = MAX_BYTES) {
-    const res = await fetch(url, { headers, signal: AbortSignal.timeout(FETCH_TIMEOUT) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const declared = Number(res.headers.get('content-length') || 0);
-    if (declared > maxBytes) throw new Error(`Archivo demasiado grande (máx ${Math.floor(maxBytes / 1048576)}MB)`);
-    const chunks = [];
-    let total = 0;
-    for await (const chunk of res.body) {
-        total += chunk.length;
-        if (total > maxBytes) throw new Error(`Archivo demasiado grande (máx ${Math.floor(maxBytes / 1048576)}MB)`);
-        chunks.push(chunk);
+    const ctrl = new AbortController();
+    let idleTimer = null;
+    const totalTimer = setTimeout(() => ctrl.abort(new Error('La descarga excedió el tiempo máximo permitido')), DOWNLOAD_TOTAL_TIMEOUT);
+    const armIdle = (msg) => {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => ctrl.abort(new Error(msg)), IDLE_TIMEOUT);
+    };
+    const clearTimers = () => {
+        clearTimeout(totalTimer);
+        clearTimeout(idleTimer);
+    };
+    let res;
+    try {
+        res = await fetch(url, { headers, signal: ctrl.signal });
+    } catch (e) {
+        clearTimers();
+        throw e?.name === 'AbortError' ? new Error(e.reason?.message || 'Descarga abortada por timeout') : e;
     }
-    return Buffer.concat(chunks, total);
+    armIdle('El servidor de descarga tardó demasiado en responder');
+    try {
+        const declared = Number(res.headers.get('content-length') || 0);
+        if (declared > maxBytes) throw new Error(`Archivo demasiado grande (máx ${Math.floor(maxBytes / 1048576)}MB)`);
+        const chunks = [];
+        let total = 0;
+        for await (const chunk of res.body) {
+            armIdle('La descarga se estancó (sin datos del servidor)');
+            total += chunk.length;
+            if (total > maxBytes) throw new Error(`Archivo demasiado grande (máx ${Math.floor(maxBytes / 1048576)}MB)`);
+            chunks.push(chunk);
+        }
+        return Buffer.concat(chunks, total);
+    } catch (e) {
+        if (e?.name === 'AbortError') throw new Error(e.reason?.message || 'Descarga abortada por timeout');
+        throw e;
+    } finally {
+        clearTimers();
+    }
 }
 
 function detect(buf) {

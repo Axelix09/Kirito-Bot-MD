@@ -52,7 +52,7 @@ export const chatgptCommand = {
                     } else if (json?.message) {
                         throw new Error(json.message);
                     } else {
-                        throw new Error("Respuesta inválida de la API Dix");
+                        throw new Error("Respuesta inválida de la API");
                     }
 
                     const mensajeFormateado = formatToWhatsApp(respuestaRaw);

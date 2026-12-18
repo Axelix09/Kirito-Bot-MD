@@ -1,5 +1,5 @@
 /*
- * Scraper principal de descargas para dix-bot, portado del stack de ZenBot.
+ * Scraper principal de descargas para Kirito-Bot-MD, portado del stack de ZenBot para Kirito-Bot-MD.
  * Sin apikey ni límites diarios: SSYouTube + ytdl-core para YouTube,
  * postfetch/xazepysk para redes sociales y spotify-downloader.net para Spotify.
  */

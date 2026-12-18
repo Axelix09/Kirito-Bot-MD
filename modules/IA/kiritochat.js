@@ -3,11 +3,11 @@ import fetch from "node-fetch";
 export const autoResponderCommand = {
     category: 'ai',
     commands: {
-        dixchat: {
-            name: 'dixchat',
+        kiritochat: {
+            name: 'kiritochat',
             alias: ['chataux'],
             run: async (m, { conn, text }) => {
-                if (!text) return conn.sendMessage(m.chat, { text: '¡Hola! Escribe un mensaje para conversar con el chat de Dix.' }, { quoted: m });
+                if (!text) return conn.sendMessage(m.chat, { text: '¡Hola! Escribe un mensaje para conversar con el chat de Kirito.' }, { quoted: m });
 
                 await m.react('💬');
 
@@ -45,7 +45,7 @@ export const autoResponderCommand = {
                         ratio: 'landscape',
                         url: global.surl ? global.surl(conn) : 'https://whatsapp.com',
                         thumbnail: 'https://cdn.dixhub.one/me/msp62mtjf0e588081f42.png',
-                        title: 'Dix AI Chat',
+                        title: 'Kirito AI Chat',
                         body: 'CATEGORÍA: Inteligencia Artificial',
                         quoted: m,
                         mentions: [m.sender],

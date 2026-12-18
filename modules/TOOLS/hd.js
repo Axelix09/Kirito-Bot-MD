@@ -2,7 +2,7 @@ import fetch from 'node-fetch';
 import FormData from 'form-data';
 import { Buffer } from 'node:buffer';
 
-const DIX_API_KEY = apikey;
+const KIRITO_API_KEY = apikey;
 
 export const hdCommand = {
     category: 'tools',
@@ -57,7 +57,7 @@ async function enhanceImage(buffer, mimetype = 'image/jpeg') {
     const res = await fetch('https://dixhub.one/v1/hd', {
         method: 'POST',
         headers: {
-            'x-api-key': DIX_API_KEY,
+            'x-api-key': KIRITO_API_KEY,
             ...form.getHeaders()
         },
         body: form
