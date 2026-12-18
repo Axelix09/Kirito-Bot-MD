@@ -347,10 +347,7 @@ export async function message(m, chatUpdate) {
         try { metricsManager.trackSeen(m, realSenderId); } catch (_) {}
     }
 
-    if (!m.isGroup && !m.chat.endsWith('@newsletter')) {
-        if (m.fromMe) return;
-        if (isMainBot && !isROwner) return;
-    }
+    if (!m.isGroup && !m.chat.endsWith('@newsletter') && m.fromMe && !usedPrefix) return;
 
     trackAlbum(m);
 
