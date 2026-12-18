@@ -28,7 +28,7 @@ export const gittrackerCommand = {
                 const query = buildQuery(m, command, args, text);
 
                 if (!query) {
-                    return m.reply(`> ✰⋆͙̈ Escribe un término de búsqueda ➠ *${command} Kiriti-Bot-MD*`);
+                    return m.reply(`> ✰⋆͙̈ Escribe un término de búsqueda ➠ *${command} Kirito-Bot-MD*`);
                 }
 
                 await m.react('🕒');
