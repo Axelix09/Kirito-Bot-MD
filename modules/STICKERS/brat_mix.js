@@ -15,9 +15,13 @@ export const bratCommand = {
 
                     await m.react('🕓');
 
-                    const endpoint = `https://api.delirius.online/canvas/brat?text=${encodeURIComponent(txt)}`;
-                    const response = await axios.get(endpoint, { responseType: 'arraybuffer' });
+                    const endpoint = `https://bratapi-ochre.vercel.app/api/v1/generate?text=${encodeURIComponent(txt)}`;
+                    const response = await axios.get(endpoint, { responseType: 'arraybuffer', timeout: 30000 });
                     const buffer = Buffer.from(response.data, 'binary');
+
+                    if (!buffer.length) {
+                        throw new Error('La API de brat devolvió un contenido vacío.');
+                    }
 
                     const uint8Array = new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
 
