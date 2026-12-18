@@ -1,4 +1,5 @@
 import { socialDownload } from '../../src/scrapers/kirito.js';
+import { VIDEO_MAX_BYTES, fetchMediaBuffer, sendVideoAsDocument } from '../../src/utils/kirito-media.js';
 
 export const tiktokDownloadModule = {
     category: 'descargas',
@@ -38,8 +39,10 @@ export const tiktokDownloadModule = {
                             quoted: m
                         });
                     } else if (data.url) {
+                        const videoBuffer = await fetchMediaBuffer(data.url, VIDEO_MAX_BYTES);
+                        const asDocument = sendVideoAsDocument(videoBuffer);
                         await conn.sendMessage(m.chat, {
-                            video: { url: data.url },
+                            [asDocument ? 'document' : 'video']: videoBuffer,
                             caption: caption,
                             fileName: `tiktok.mp4`,
                             mimetype: 'video/mp4'

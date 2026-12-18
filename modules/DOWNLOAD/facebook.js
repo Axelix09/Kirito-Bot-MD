@@ -1,4 +1,5 @@
 import { socialDownload } from '../../src/scrapers/kirito.js';
+import { VIDEO_MAX_BYTES, fetchMediaBuffer, sendVideoAsDocument } from '../../src/utils/kirito-media.js';
 
 export const facebookDownloadModule = {
     category: 'descargas',
@@ -30,8 +31,10 @@ export const facebookDownloadModule = {
                             caption: caption
                         }, { quoted: m })
                     } else {
+                        const videoBuffer = await fetchMediaBuffer(media.url, VIDEO_MAX_BYTES);
+                        const asDocument = sendVideoAsDocument(videoBuffer);
                         await conn.sendMessage(m.chat, {
-                            video: { url: media.url },
+                            [asDocument ? 'document' : 'video']: videoBuffer,
                             caption: caption,
                             fileName: `fb_video.mp4`,
                             mimetype: 'video/mp4'

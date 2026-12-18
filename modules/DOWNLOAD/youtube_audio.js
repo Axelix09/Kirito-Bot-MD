@@ -1,19 +1,10 @@
 import * as pix from 'pixcore';
 import fetch from 'node-fetch';
 import { dispatchMediaTask } from '../../src/workers/workerPool.js';
+import { AUDIO_MAX_BYTES } from '../../src/utils/kirito-media.js';
 import { ytsearch, youtubeDownload } from '../../src/scrapers/kirito.js';
 
 const UA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
-
-function parseDurationToSeconds(duracion) {
-    if (!duracion || typeof duracion !== 'string') return 0;
-    const parts = duracion.trim().split(':').map(Number);
-    if (parts.some(n => Number.isNaN(n))) return 0;
-    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-    if (parts.length === 2) return parts[0] * 60 + parts[1];
-    if (parts.length === 1) return parts[0];
-    return 0;
-}
 
 function extractVideoIdFromUrl(url) {
     if (!url || typeof url !== 'string') return '';
@@ -77,16 +68,7 @@ export const downloadsModule = {
 
                     if (!videoSearchResult) return conn.reply(m.chat, 'No se encontraron resultados de YouTube.', m);
 
-                    const durationSeconds = parseDurationToSeconds(videoSearchResult.duracion);
-                    const maxDurationSeconds = 3600;
                     const videoId = extractVideoIdFromUrl(videoSearchResult.url) || (extractVideoIdFromUrl(text.trim()) ?? '');
-
-                    if (durationSeconds > maxDurationSeconds) {
-                        return conn.reply(m.chat,
-                            `El video excede el tiempo máximo permitido (${maxDurationSeconds / 60} minutos).\n` +
-                            `TÍTULO: ${videoSearchResult.title || 'No disponible'}\n` +
-                            `DURACIÓN: ${videoSearchResult.duracion || durationSeconds + ' segundos'}`, m);
-                    }
 
                     const videoUrl = videoSearchResult.url || (videoId ? `https://www.youtube.com/watch?v=${videoId}` : text.trim());
                     const thumbUrl = videoSearchResult.miniatura || '';
@@ -124,7 +106,7 @@ export const downloadsModule = {
                             const scraperResult = await descargarMusicaKirito(videoUrl);
                             const downloadUrl = scraperResult.downloadURL;
 
-                            const workerResponse = await dispatchMediaTask({ type: 'download_buffer', url: downloadUrl });
+                            const workerResponse = await dispatchMediaTask({ type: 'download_buffer', url: downloadUrl, maxBytes: AUDIO_MAX_BYTES });
                             if (!workerResponse || !workerResponse.buffer) throw new Error('Error al descargar el búfer de audio desde el worker.');
 
                             const audioTitle = scraperResult.title || videoSearchResult.title;

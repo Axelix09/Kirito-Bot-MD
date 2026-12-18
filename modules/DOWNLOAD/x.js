@@ -1,3 +1,5 @@
+import { VIDEO_MAX_BYTES, fetchMediaBuffer, sendVideoAsDocument } from '../../src/utils/kirito-media.js';
+
 export const twitterDownloadModule = {
     category: 'descargas',
     commands: {
@@ -67,19 +69,13 @@ export const twitterDownloadModule = {
                     const resolutionHint = aspect ? `${aspect[0]}x${aspect[1]}` : 'No disponible';
                     const bitrateStr = best.bitrate ? `${Math.round(best.bitrate / 1000)} kbps` : 'No disponible';
 
-                    const videoRes = await fetch(videoUrl, {
-                        headers: { 'user-agent': 'Mozilla/5.0' }
-                    });
-
-                    if (!videoRes.ok) throw new Error(`No se pudo descargar el video (${videoRes.status})`);
-
-                    const videoBuffer = Buffer.from(await videoRes.arrayBuffer());
+                    const videoBuffer = await fetchMediaBuffer(videoUrl, VIDEO_MAX_BYTES, { 'user-agent': 'Mozilla/5.0' });
                     const sizeMB = videoBuffer.length / (1024 * 1024);
                     const sizeStr = `${sizeMB.toFixed(2)} MB`;
 
                     const caption = `\t\t\t 𝗫 𝗗𝗢𝗪𝗡𝗟𝗢𝗔𝗗𝗘𝗥\n\n> ღ *Autor:* ${authorName} ${authorHandle}\n> ✰ *Texto:* ${tweetText}\n> ⍰ *Duración:* ${durationStr}\n> ஐ *Resolución:* ${resolutionHint}\n> ✎ *Bitrate:* ${bitrateStr}\n> ❖ *Tamaño:* ${sizeStr}\n> ♡ *Enlace:* ${url}\n\n`;
 
-                    if (sizeMB > 80) {
+                    if (sendVideoAsDocument(videoBuffer)) {
                         await conn.sendMessage(m.chat, {
                             document: videoBuffer,
                             caption: caption,
