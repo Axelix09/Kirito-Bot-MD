@@ -146,12 +146,10 @@ global._dbSaveInterval = setInterval(async () => {
 global._dbSaveInterval.unref?.();
 
 const sessionDir = './sessions/main';
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const deepCleanSession = async () => {
     try {
         const files = await fsP.readdir(sessionDir).catch(() => []);
-        const now = Date.now();
         let deletedCount = 0;
 
         for (const file of files) {
@@ -160,21 +158,9 @@ const deepCleanSession = async () => {
             if (file.startsWith('device-list-') || file.startsWith('lid-mapping-')) {
                 await fsP.unlink(filePath).catch(() => {});
                 deletedCount++;
-                continue;
-            }
-
-            let maxAge = 0;
-            if (file.startsWith('pre-key-')) maxAge = 7 * DAY_MS;
-            else if (file.startsWith('session-') || file.startsWith('sender-key-') || file.startsWith('identity-key-')) maxAge = 15 * DAY_MS;
-            if (!maxAge) continue;
-
-            const stat = await fsP.stat(filePath).catch(() => null);
-            if (stat && now - stat.mtimeMs > maxAge) {
-                await fsP.unlink(filePath).catch(() => {});
-                deletedCount++;
             }
         }
-        if (deletedCount > 0) log.info(`[LIMPIEZA] Se eliminaron ${deletedCount} archivos basura de la sesión.`);
+        if (deletedCount > 0) log.info(`[LIMPIEZA] Se eliminaron ${deletedCount} archivos de cache de la sesión.`);
     } catch (_) {}
 };
 
