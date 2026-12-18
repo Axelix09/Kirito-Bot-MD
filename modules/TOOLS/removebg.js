@@ -1,10 +1,4 @@
-import { readFileSync } from 'fs';
-import { join } from 'path';
-import fetch from 'node-fetch';
-import FormData from 'form-data';
-
-const pkgPath = join(process.cwd(), 'package.json');
-let pkg = JSON.parse(readFileSync(pkgPath, 'utf-8'));
+import { removebg } from '../../src/scrapers/removebg.js';
 
 export const removebgCommand = {
     category: 'tools',
@@ -25,8 +19,6 @@ export const removebgCommand = {
                         );
                     }
 
-                    
-
                     let mediaBuffer;
                     if (typeof quoted.download === 'function') {
                         mediaBuffer = await quoted.download();
@@ -42,58 +34,27 @@ export const removebgCommand = {
                         );
                     }
 
-                    const extension = mime.split('/')[1] || 'png';
-                    const form = new FormData();
-                    form.append('file', mediaBuffer, {
-                        filename: `archivo.${extension}`,
-                        contentType: mime
-                    });
+                    const resultado = await removebg(mediaBuffer);
 
-                    const removeBgResponse = await fetch('https://dixhub.one/v1/removebg', {
-                        method: 'POST',
-                        body: form,
-                        headers: {
-                            ...form.getHeaders(),
-                            'x-api-key': apikey
-                        }
-                    });
-
-                    const removeBgResult = await removeBgResponse.json();
-
-                    if (!removeBgResult || !removeBgResult.success || !removeBgResult.data || !removeBgResult.data.url) {
-                        return await conn.sendMessage(
-                            m.chat,
-                            { text: '❌ No se logró remover el fondo de la imagen proporcionada.' },
-                            { quoted: m }
-                        );
-                    }
-
-                    const resultImageUrl = removeBgResult.data.url;
-                    const captionText = `🖼️ *FONDO REMOVIDO*\n\n` +
-                                        `• *Plataforma:* ${removeBgResult.platform || 'dixhub.one'}\n` +
-                                        `• *Tiempo:* ${removeBgResult.meta?.executionTimeMs ?? 'N/A'} ms`;
+                    const captionText = `🖼️ *FONDO REMOVIDO*\n\n• *Fuente:* ${resultado.fuente}`;
 
                     await conn.sendMessage(
                         m.chat,
                         {
-                            image: { url: resultImageUrl },
+                            image: resultado.buffer,
                             caption: captionText
                         },
                         { quoted: m }
                     );
 
                 } catch (error) {
-                    const errorReport = `❌ *REPORTE DE ERROR INTERNO*\n\n` +
-                                        `• *Módulo:* removebg.js\n` +
-                                        `• *Comando:* removebg\n` +
-                                        `• *Error:* ${error.message}\n\n` +
-                                        `*Trazado de la pila (Stack):*\n\`\`\`${error.stack}\`\`\``;
-
-                    try {
-                        await conn.sendMessage(m.chat, { text: errorReport }, { quoted: m });
-                    } catch (sendError) {
+                    await conn.sendMessage(
+                        m.chat,
+                        { text: `❌ No se pudo quitar el fondo de la imagen.\n> ${error.message?.slice(0, 150)}` },
+                        { quoted: m }
+                    ).catch(sendError => {
                         console.error('Incapaz de transmitir el reporte de error al chat de origen:', sendError);
-                    }
+                    });
                 }
             }
         }
