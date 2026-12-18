@@ -1,7 +1,6 @@
 import * as pix from 'pixcore';
 import fetch from 'node-fetch';
-import { dispatchMediaTask } from '../../src/workers/workerPool.js';
-import { AUDIO_MAX_BYTES } from '../../src/utils/kirito-media.js';
+import { AUDIO_MAX_BYTES, downloadMediaToFile, cleanupMediaFile } from '../../src/utils/kirito-media.js';
 import { ytsearch, youtubeDownload } from '../../src/scrapers/kirito.js';
 
 const UA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
@@ -107,10 +106,9 @@ export const downloadsModule = {
                     (async () => {
                         try {
                             const scraperResult = await descargarMusicaKirito(videoUrl);
-                            const downloadUrl = scraperResult.downloadURL;
 
-                            const workerResponse = await dispatchMediaTask({ type: 'download_buffer', url: downloadUrl, maxBytes: AUDIO_MAX_BYTES });
-                            if (!workerResponse || !workerResponse.buffer) throw new Error('Error al descargar el búfer de audio desde el worker.');
+                            const audioFile = scraperResult.filePath
+                                || (await downloadMediaToFile(scraperResult.downloadURL, AUDIO_MAX_BYTES)).path;
 
                             const audioTitle = scraperResult.title || videoSearchResult.title;
                             const caption = `${audioTitle}`;
@@ -128,7 +126,7 @@ export const downloadsModule = {
                                 }
 
                                 await conn.sendMessage(m.chat, {
-                                    document: audioBuffer,
+                                    document: { url: audioFile },
                                     mimetype: 'audio/mpeg',
                                     fileName: `${audioTitle}.mp3`,
                                     caption: caption,
@@ -137,13 +135,13 @@ export const downloadsModule = {
                                 }, { quoted: m });
                             } else {
                                 await conn.sendMessage(m.chat, {
-                                    audio: audioBuffer,
+                                    audio: { url: audioFile },
                                     mimetype: 'audio/mpeg',
                                     ptt: false,
                                     caption: caption
                                 }, { quoted: m });
                             }
-                            await cleanupMediaFile(scraperResult.filePath, scraperResult.tempDir);
+                            await cleanupMediaFile(audioFile, scraperResult.tempDir);
                         } catch (parallelError) {
                             const errMsg = parallelError?.message || String(parallelError);
                             conn.reply(m.chat, `Error al procesar la descarga de audio: ${errMsg}`, m);

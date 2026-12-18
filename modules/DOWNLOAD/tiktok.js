@@ -1,5 +1,6 @@
 import { socialDownload } from '../../src/scrapers/kirito.js';
-import { VIDEO_MAX_BYTES, fetchMediaBuffer, sendVideoAsDocument } from '../../src/utils/kirito-media.js';
+import fsp from 'node:fs/promises';
+import { VIDEO_MAX_BYTES, VIDEO_DOCUMENT_LIMIT_BYTES, downloadMediaToFile } from '../../src/utils/kirito-media.js';
 
 export const tiktokDownloadModule = {
     category: 'descargas',
@@ -39,14 +40,15 @@ export const tiktokDownloadModule = {
                             quoted: m
                         });
                     } else if (data.url) {
-                        const videoBuffer = await fetchMediaBuffer(data.url, VIDEO_MAX_BYTES);
-                        const asDocument = sendVideoAsDocument(videoBuffer);
+                        const { path: videoFile, size } = await downloadMediaToFile(data.url, VIDEO_MAX_BYTES);
+                        const asDocument = size > VIDEO_DOCUMENT_LIMIT_BYTES;
                         await conn.sendMessage(m.chat, {
-                            [asDocument ? 'document' : 'video']: videoBuffer,
+                            [asDocument ? 'document' : 'video']: { url: videoFile },
                             caption: caption,
                             fileName: `tiktok.mp4`,
                             mimetype: 'video/mp4'
                         }, { quoted: m });
+                        await fsp.rm(videoFile, { force: true }).catch(() => {})
                     } else {
                         await m.react("❌");
                         return m.reply("> ⚔ No se encontró un medio descargable válido.");
