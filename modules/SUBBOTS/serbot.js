@@ -4,8 +4,28 @@ import { jidNormalizedUser } from '@whiskeysockets/baileys';
 import { startSubBot, getSubBotCount, registerPairingMessage } from '../../core/s/serbot-bridge.js';
 
 const DB_PATH = path.resolve('database/local_db.json');
+const CONFIG_PATH = path.resolve('config.json');
 
 let memoryDb = null;
+
+function readConfig() {
+    try {
+        return JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+    } catch {
+        return {};
+    }
+}
+
+function getMaxSubbots() {
+    const cfg = readConfig();
+    return typeof cfg.maxSubbots === 'number' && cfg.maxSubbots >= 0 ? cfg.maxSubbots : 20;
+}
+
+function setMaxSubbots(value) {
+    const cfg = readConfig();
+    cfg.maxSubbots = value;
+    fs.writeFileSync(CONFIG_PATH, JSON.stringify(cfg, null, 2), 'utf-8');
+}
 
 function getDb() {
     try {
@@ -92,7 +112,8 @@ export const serbotCommand = {
                     }
 
                     const db = getDb();
-                    const MAX_SUBBOTS = db.maxSubbots;
+                    const MAX_SUBBOTS = getMaxSubbots();
+                    db.maxSubbots = MAX_SUBBOTS;
                     const activeCount = await getSubBotCount();
 
                     if (activeCount >= MAX_SUBBOTS) {
@@ -165,7 +186,7 @@ Puedes apoyar realizando una donación o contribución voluntaria para ayudarnos
                     if (code && typeof code === 'string') {
                         global.serbotCooldown[senderId] = tiempoActual;
 
-                        const instructions = `亗  *${name(conn)}* 亗\n\n༂ꦽ  ① DISPOSITIVOS VINCULADOS\n༂ꦽ  ② VINCULAR CON NÚMERO\n༂ꦽ  ③ INGRESAR EL CÓDIGO\n\n✰ *SOLICITUD:* @${targetNum}\n✰ *CAPACIDAD:* ${activeCount}/${MAX_SUBBOTS}\n\nTu código de vinculación es: *${code}*`;
+                        const instructions = `亗  *${name(conn)}* 亗\n\n༂ꦽ  ① DISPOSITIVOS VINCULADOS\n༂ꦽ  ② VINCULAR CON NÚMERO\n༂ꦽ  ③ INGRESAR EL CÓDIGO\n\n✰ *SOLICITUD:* @${targetNum}\n✰ *CAPACIDAD:* ${activeCount}/${getMaxSubbots()}\n\nTu código de vinculación es: *${code}*`;
 
                         const botonesUnificados = [
                             { text: 'Copiar Código', copy: code },
@@ -214,13 +235,11 @@ Puedes apoyar realizando una donación o contribución voluntaria para ayudarnos
                         return await m.reply('⚠ La cantidad de subbots debe ser un número igual o mayor a 0.');
                     }
 
-                    const db = getDb();
-                    const oldLimit = db.maxSubbots;
-                    db.maxSubbots = newLimit;
-                    saveDb(db);
+                    const oldLimit = getMaxSubbots();
+                    setMaxSubbots(newLimit);
 
                     await m.react('✅');
-                    return await m.reply(`✅ *LÍMITE DE SUBBOTS ACTUALIZADO*\n\n• *Anterior:* ${oldLimit}\n• *Nuevo Límite:* ${newLimit}\n• *Guardado en:* database/local_db.json`);
+                    return await m.reply(`✅ *LÍMITE DE SUBBOTS ACTUALIZADO*\n\n• *Anterior:* ${oldLimit}\n• *Nuevo Límite:* ${newLimit}\n• *Guardado en:* config.json`);
                 } catch (err) {
                     console.error(err);
                     await m.react('❌');
