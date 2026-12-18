@@ -1,4 +1,17 @@
-import fetch from 'node-fetch'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const WAIFU_LIST_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'database', 'anime', 'waifu.json')
+const MAX_IMAGES = 6
+
+function loadWaifuUrls() {
+    const parsed = JSON.parse(fs.readFileSync(WAIFU_LIST_PATH, 'utf8'))
+    const urls = (Array.isArray(parsed) ? parsed : [])
+        .map(entry => (typeof entry === 'string' ? entry : entry?.url))
+        .filter(url => typeof url === 'string' && /^https:\/\//.test(url))
+    return [...new Set(urls)]
+}
 
 export const animeCommand = {
     category: 'fun',
@@ -12,7 +25,7 @@ export const animeCommand = {
                     const caption = options.text || options.caption || ""
                     const delayTime = !isNaN(options.delay) ? options.delay : 500
 
-                    
+
                     const album = conn.generateWAMessageFromContent(
                         jid,
                         {
@@ -55,19 +68,22 @@ export const animeCommand = {
                 }
 
                 try {
-                    const res = await fetch(`${url_api}/api/search/anime?apikey=400klob`)
-                    const json = await res.json()
+                    const urls = loadWaifuUrls()
+                    if (!urls.length) throw new Error()
 
-                    if (!json.status || !json.images || !Array.isArray(json.images)) throw new Error()
+                    const picked = []
+                    const pool = [...urls]
+                    while (picked.length < MAX_IMAGES && pool.length) {
+                        picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0])
+                    }
 
-                    const maxImgs = Math.min(json.images.length, 10)
-                    const medias = json.images.slice(0, maxImgs).map(url => ({
+                    const medias = picked.map(url => ({
                         type: 'image',
                         data: { url }
                     }))
 
                     await sendAlbumMessage(conn, m.chat, medias, {
-                        caption: `> *ᰔᩚ Aquí tienes ${maxImgs} imágenes anime ✰`,
+                        caption: `> *ᰔᩚ Aquí tienes ${picked.length} imágenes anime ✰`,
                         quoted: m
                     })
 
