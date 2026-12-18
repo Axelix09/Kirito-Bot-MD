@@ -1,8 +1,8 @@
 import * as pix from 'pixcore';
+import fsp from 'node:fs/promises';
 import fetch from 'node-fetch';
-import { dispatchMediaTask } from '../../src/workers/workerPool.js';
 import { ytsearch, youtubeDownload } from '../../src/scrapers/kirito.js';
-import { VIDEO_MAX_BYTES, sendVideoAsDocument } from '../../src/utils/kirito-media.js';
+import { VIDEO_MAX_BYTES, VIDEO_DOCUMENT_LIMIT_BYTES, downloadMediaToFile, cleanupMediaFile } from '../../src/utils/kirito-media.js';
 
 const UA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
 
@@ -122,7 +122,7 @@ const ejecutarVideo = async (m, { conn, text, command, usedPrefix }) => {
                     }
 
                     await conn.sendMessage(m.chat, {
-                        document: videoBuffer,
+                        document: { url: videoFile },
                         mimetype: 'video/mp4',
                         fileName: `${videoTitle}.mp4`,
                         caption: caption,
@@ -131,12 +131,12 @@ const ejecutarVideo = async (m, { conn, text, command, usedPrefix }) => {
                     }, { quoted: m });
                 } else {
                     await conn.sendMessage(m.chat, {
-                        video: videoBuffer,
+                        video: { url: videoFile },
                         mimetype: 'video/mp4',
                         caption: caption
                     }, { quoted: m });
                 }
-                await cleanupMediaFile(scraperResult.filePath, scraperResult.tempDir);
+                await cleanupMediaFile(videoFile, scraperResult.tempDir);
             } catch (parallelError) {
                 const errMsg = parallelError?.message || String(parallelError);
                 conn.reply(m.chat, `Error al procesar la descarga de video: ${errMsg}`, m);

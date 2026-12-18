@@ -34,7 +34,7 @@ export const whatmusicCommand = {
     whatmusic: {
       name: 'whatmusic',
       alias: ['shazam', 'quemusica', 'reconocer'],
-      run: async (m, { usedPrefix, command }) => {
+      run: async (m, { conn, usedPrefix, command }) => {
         try {
           const q = m.quoted ? m.quoted : m;
           const mime = q.mimetype || (q.msg || {}).mimetype || '';

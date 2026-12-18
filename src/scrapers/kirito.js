@@ -122,6 +122,25 @@ async function ssyoutubeInfo(videoUrl) {
     };
 }
 
+async function dixFallback(videoUrl, esAudio) {
+    const tipo = esAudio ? 'mp3' : 'mp4';
+    const apiUrl = `https://dixhub.one/v1/ytdl?url=${encodeURIComponent(videoUrl)}&type=${tipo}&apikey=${global.apikey || 'dix_free'}`;
+    const response = await axios.get(apiUrl, { timeout: 30000, headers: { 'User-Agent': UA } });
+    const data = assertNoLimit(response.data);
+    if (data?.success && data?.data?.downloadURL) {
+        return {
+            url: data.data.downloadURL,
+            title: data.data.title || 'Video de YouTube',
+            canal: 'YouTube',
+            duracion: '-',
+            miniatura: '',
+            quality: esAudio ? 'MP3' : 'video',
+            source: 'dixhub'
+        };
+    }
+    throw new Error(data?.message || 'La API de dix no devolvió el enlace de descarga');
+}
+
 export async function youtubeDownload(query, type = 'video') {
     const esAudio = type === 'audio';
     let videoUrl = String(query || '').trim();

@@ -15,7 +15,7 @@ export const voteCommand = {
                 const usedPrefix = m.prefix || (m.text?.match(/^[^\w\s]/) || ['.'])[0];
                 const commandName = (m.text || '').trim().slice(usedPrefix.length).split(/\s+/)[0] || 'vote';
                 try {
-                    let chat = db.getChat(chatId);
+                    let chat = db.getChat(m.chat);
                     
                     db.setCreate('chat_users', [m.chat, m.sender], 'lastVote', 0);
                     const user = db.getChatUser(m.chat, m.sender);
