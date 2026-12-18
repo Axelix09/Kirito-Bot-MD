@@ -1,7 +1,7 @@
 import * as pix from 'pixcore';
 import fsp from 'node:fs/promises';
 import fetch from 'node-fetch';
-import { ytsearch, youtubeDownload } from '../../src/scrapers/kirito.js';
+import { ytsearch, youtubeDownload, youtubeFallbackToFile } from '../../src/scrapers/kirito.js';
 import { VIDEO_MAX_BYTES, VIDEO_DOCUMENT_LIMIT_BYTES, downloadMediaToFile, cleanupMediaFile } from '../../src/utils/kirito-media.js';
 
 const UA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
