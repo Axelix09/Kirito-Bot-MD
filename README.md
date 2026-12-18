@@ -638,7 +638,7 @@ Ejecuta el comando que `pm2 startup` muestre en pantalla antes de `pm2 save`.
 
 <br/><br/>
 
-<sub>Desarrollado y mantenido por <strong>Axelix09</strong></sub>
+<sub>Bot creado originalmente por <strong><a href="https://github.com/eliac-d">Deylin Eliac</a></strong>, quien decidió darle otro rumbo a sus nuevos proyectos. Actualmente el proyecto continúa en mantenimiento por <strong>Axelix09</strong>.</sub>
 
 <br/>
 
