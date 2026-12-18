@@ -92,7 +92,7 @@ export const kiritoCommands = {
                         document: pdfBuffer,
                         mimetype: 'application/pdf',
                         fileName: `converted_${Date.now()}.pdf`,
-                        caption: `*── 「 KIRITO PDF 」 ──*\n\n▢ *Imágenes:* ${appended}`
+                        caption: `*── 「 KIRITO PDF 」 ──*\n\n▢ *Imágenes:* ${appended}\n\n> *Powered by: Axelix09.*`
                     }, { quoted: m });
                     await m.react('✅');
 
@@ -148,7 +148,7 @@ export const kiritoCommands = {
                         document: zipBuffer,
                         mimetype: 'application/zip',
                         fileName: `images_${Date.now()}.zip`,
-                        caption: `*── 「 KIRITO PDF → IMG 」 ──*`
+                        caption: `*── 「 KIRITO PDF → IMG 」 ──*\n\n> *Powered by: Axelix09.*`
                     }, { quoted: m });
                     await m.react('✅');
 

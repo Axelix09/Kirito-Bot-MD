@@ -80,6 +80,8 @@ export const gittrackerCommand = {
                         }
                     }
 
+                    txt += `> *Powered by Axelix09.*`;
+
                     await conn.sendMessage(m.chat, { text: txt }, { quoted: m });
                     await m.react('✅');
 

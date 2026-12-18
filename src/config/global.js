@@ -26,5 +26,5 @@ global.rmr = String.fromCharCode(8206).repeat(850);
 
 global.owner = [];
 global.dev1 = [];
-global.developer = 'Kirito Bot MD';
+global.developer = 'Powered by Axelix09';
 global.v = '5'
