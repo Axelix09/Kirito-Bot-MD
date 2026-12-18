@@ -32,8 +32,12 @@ async function enviarImagenes(conn, m, resultados, caption) {
             msg.message.messageContextInfo = { messageAssociation: { associationType: 1, parentMessageKey: album.key } };
             return conn.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
         }));
-    } else {
+    } else if (buffers.length === 1) {
         await conn.sendMessage(m.chat, { image: buffers[0], caption }, { quoted: m });
+    } else {
+        const url = resultados.find(r => r.url)?.url;
+        if (!url) throw new Error('No se recibió ninguna imagen.');
+        await conn.sendMessage(m.chat, { image: { url }, caption }, { quoted: m });
     }
 }
 

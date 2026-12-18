@@ -131,7 +131,7 @@ export async function nanobananaUpscale(imageBuffer) {
   const form = new FormData();
   form.append('image', imageBuffer, { filename: 'image.jpg', contentType: 'image/jpeg' });
   form.append('model', 'imagen-4.0-upscale-preview');
-  form.append('response_format', 'b64_json');
+  form.append('response_format', 'url');
 
   let data;
   try {
@@ -153,9 +153,18 @@ export async function nanobananaUpscale(imageBuffer) {
   const items = data?.data || [];
   if (!items.length) throw new Error('NanoBanana no devolvió imagen escalada');
 
-  return items.map((it) => ({
-    buffer: it.b64_json ? Buffer.from(it.b64_json, 'base64') : null,
-    url: it.url || null,
-    revisedPrompt: it.revised_prompt || 'Upscaled image'
+  return Promise.all(items.map(async (it) => {
+    let buffer = null;
+    if (it.url) {
+      try {
+        const dl = await axios.get(it.url, { responseType: 'arraybuffer', timeout: 60000 });
+        buffer = Buffer.from(dl.data);
+      } catch {}
+    }
+    return {
+      buffer,
+      url: it.url || null,
+      revisedPrompt: it.revised_prompt || 'Upscaled image'
+    };
   }));
 }
