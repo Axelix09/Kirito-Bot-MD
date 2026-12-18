@@ -103,7 +103,8 @@ export async function downloadMediaToFile(url, maxBytes = VIDEO_MAX_BYTES, heade
     try {
         const declared = Number(res.headers.get('content-length') || 0);
         if (declared > maxBytes) throw new Error(`Archivo demasiado grande (máx ${mb(maxBytes)})`);
-        await pipeline(Readable.fromWeb(res.body), fs.createWriteStream(filePath));
+        const nodeStream = typeof res.body?.getReader === 'function' ? Readable.fromWeb(res.body) : Readable.from(res.body);
+        await pipeline(nodeStream, fs.createWriteStream(filePath));
         const { size } = await fs.promises.stat(filePath);
         if (size > maxBytes) throw new Error(`Archivo demasiado grande (máx ${mb(maxBytes)})`);
         return { path: filePath, size };
