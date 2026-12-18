@@ -48,7 +48,7 @@ export const soundcloudModule = {
                         document: { url: filePath },
                         mimetype: mime,
                         fileName: `${track.title.replace(/[\\/:*?"<>|]/g, '').slice(0, 100)}.${ext}`,
-                        caption: `♫ SOUNDCLOUD\n◈ TÍTULO: ${track.title}\n◈ AUTOR: ${track.author}\n◈ DURACIÓN: ${track.duration}\n${global.developer}`
+                        caption: `♫ SOUNDCLOUD\n◈ TÍTULO: ${track.title}\n◈ AUTOR: ${track.author}\n◈ DURACIÓN: ${track.duration}`
                     }, { quoted: m });
 
                     await m.react('✅');

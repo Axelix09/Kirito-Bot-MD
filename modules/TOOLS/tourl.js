@@ -91,7 +91,6 @@ export const uploadCommand = {
                             txt += `\n`;
                         }
 
-                        txt += `> *Powered by: Axelix09.*`;
 
                         await conn.sendMessage(m.chat, { text: txt }, { quoted: m });
                         await m.react('✅');

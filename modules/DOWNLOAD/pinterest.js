@@ -47,7 +47,7 @@ export const pinterestModule = {
                 try {
                     const items = await pinimg(query, 6);
                     await sendAlbum(conn, m.chat, items.map(i => i.url), {
-                        caption: `◈ PINTEREST: ${query}\n${global.developer}`,
+                        caption: `◈ PINTEREST: ${query}`,
                         quoted: m
                     });
                     await m.react('✅');
@@ -84,7 +84,7 @@ export const pinterestModule = {
                     const asDocument = size > VIDEO_DOCUMENT_LIMIT_BYTES;
                     await conn.sendMessage(m.chat, {
                         [asDocument ? 'document' : 'video']: { url: filePath },
-                        caption: `◈ PINTEREST VIDEO\n◈ TAMAÑO: ${(size / 1048576).toFixed(1)}MB\n${global.developer}`,
+                        caption: `◈ PINTEREST VIDEO\n◈ TAMAÑO: ${(size / 1048576).toFixed(1)}MB`,
                         fileName: 'pinvid.mp4',
                         mimetype: 'video/mp4'
                     }, { quoted: m });

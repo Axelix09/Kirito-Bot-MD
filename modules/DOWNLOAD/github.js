@@ -33,7 +33,7 @@ export const githubModule = {
                             document: { url: filePath },
                             mimetype: 'application/zip',
                             fileName: `${repo}-${meta.default_branch}.zip`,
-                            caption: `◈ REPO: ${meta.full_name}\n◈ TAMAÑO: ${(size / 1048576).toFixed(1)}MB\n${global.developer}`
+                            caption: `◈ REPO: ${meta.full_name}\n◈ TAMAÑO: ${(size / 1048576).toFixed(1)}MB`
                         }, { quoted: m });
                         await import('node:fs/promises').then(fsp => fsp.rm(filePath, { force: true }));
                     }
@@ -54,7 +54,7 @@ async function sendAsset(m, conn, url, name, size, tag) {
         document: { url: filePath },
         mimetype: 'application/octet-stream',
         fileName: name,
-        caption: `◈ RELEASE: ${tag}\n◈ TAMAÑO: ${(size / 1048576).toFixed(1)}MB\n${global.developer}`
+        caption: `◈ RELEASE: ${tag}\n◈ TAMAÑO: ${(size / 1048576).toFixed(1)}MB`
     }, { quoted: m });
     await import('node:fs/promises').then(fsp => fsp.rm(filePath, { force: true }));
 }

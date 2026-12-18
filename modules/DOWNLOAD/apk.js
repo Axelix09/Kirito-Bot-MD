@@ -25,7 +25,7 @@ export const apkModule = {
                         document: { url: filePath },
                         mimetype: 'application/vnd.android.package-archive',
                         fileName: `${(info.name || found.name || 'app').replace(/[^\w\s.-]/g, '').trim()}.apk`,
-                        caption: `◈ APP: ${info.name || found.name}\n◈ DESARROLLADOR: ${info.developer || 'N/D'}\n${info.version ? `◈ VERSIÓN: ${info.version}\n` : ''}◈ TAMAÑO: ${(size / 1048576).toFixed(1)}MB\n${global.developer}`
+                        caption: `◈ APP: ${info.name || found.name}\n◈ DESARROLLADOR: ${info.developer || 'N/D'}\n${info.version ? `◈ VERSIÓN: ${info.version}\n` : ''}◈ TAMAÑO: ${(size / 1048576).toFixed(1)}MB`
                     }, { quoted: m });
 
                     await import('node:fs/promises').then(fsp => fsp.rm(filePath, { force: true }));

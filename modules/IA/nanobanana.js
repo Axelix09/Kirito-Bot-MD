@@ -54,7 +54,7 @@ export const nanobananaModule = {
                 await m.react('⏳');
                 try {
                     const resultados = await nanobananaGenerate(prompt, { n: 1 });
-                    await enviarImagenes(conn, m, resultados, `> *♛ NanoBanana:* "${resultados[0].revisedPrompt}"\n${global.developer}`);
+                    await enviarImagenes(conn, m, resultados, `> *♛ NanoBanana:* "${resultados[0].revisedPrompt}"`);
                     await m.react('✅');
                 } catch (e) {
                     await m.react('❌');
@@ -82,7 +82,7 @@ export const nanobananaModule = {
                     }
 
                     const resultados = await nanobananaEdit(buffer, prompt);
-                    await enviarImagenes(conn, m, resultados, `> *♛ NanoBanana Edit:* "${resultados[0].revisedPrompt}"\n${global.developer}`);
+                    await enviarImagenes(conn, m, resultados, `> *♛ NanoBanana Edit:* "${resultados[0].revisedPrompt}"`);
                     await m.react('✅');
                 } catch (e) {
                     await m.react('❌');
@@ -103,7 +103,7 @@ export const nanobananaModule = {
                     }
 
                     const resultados = await nanobananaUpscale(buffer);
-                    await enviarImagenes(conn, m, resultados, `> *♛ NanoBanana Upscale*\n${global.developer}`);
+                    await enviarImagenes(conn, m, resultados, `> *♛ NanoBanana Upscale*`);
                     await m.react('✅');
                 } catch (e) {
                     await m.react('❌');

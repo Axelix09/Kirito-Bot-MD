@@ -42,7 +42,7 @@ export const librosModule = {
                             document: { url: filePath },
                             mimetype: formato === 'epub' ? 'application/epub+zip' : 'application/pdf',
                             fileName: `${info.title.replace(/[\\/:*?"<>|]/g, '').slice(0, 100)}.${formato}`,
-                            caption: `◈ LIBRO: ${info.title}\n◈ AUTOR: ${info.author}\n◈ FORMATO: ${formato.toUpperCase()}\n◈ TAMAÑO: ${(size / 1048576).toFixed(1)}MB\n${global.developer}`
+                            caption: `◈ LIBRO: ${info.title}\n◈ AUTOR: ${info.author}\n◈ FORMATO: ${formato.toUpperCase()}\n◈ TAMAÑO: ${(size / 1048576).toFixed(1)}MB`
                         }, { quoted: m });
 
                         await import('node:fs/promises').then(fsp => fsp.rm(filePath, { force: true }));

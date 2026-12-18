@@ -34,7 +34,7 @@ export const megaModule = {
                         document: { url: filePath },
                         mimetype: file.mime?.type || 'application/octet-stream',
                         fileName: file.name || 'mega-file',
-                        caption: `${file.name || 'Archivo Mega'}\n◈ TAMAÑO: ${mb}MB\n${global.developer}`
+                        caption: `${file.name || 'Archivo Mega'}\n◈ TAMAÑO: ${mb}MB`
                     }, { quoted: m });
 
                     await m.react('✅');
