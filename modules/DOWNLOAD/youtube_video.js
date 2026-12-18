@@ -1,8 +1,9 @@
 import * as pix from 'pixcore';
+import fsp from 'node:fs/promises';
 import fetch from 'node-fetch';
 import { dispatchMediaTask } from '../../src/workers/workerPool.js';
 import { ytsearch, youtubeDownload } from '../../src/scrapers/kirito.js';
-import { VIDEO_MAX_BYTES, sendVideoAsDocument } from '../../src/utils/kirito-media.js';
+import { VIDEO_MAX_BYTES, sendVideoAsDocument, cleanupMediaFile } from '../../src/utils/kirito-media.js';
 
 const UA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
 
@@ -100,14 +101,19 @@ const ejecutarVideo = async (m, { conn, text, command, usedPrefix }) => {
         (async () => {
             try {
                 const scraperResult = await descargarVideoKirito(videoUrl);
-                const downloadUrl = scraperResult.downloadURL;
 
-                const workerResponse = await dispatchMediaTask({ type: 'download_buffer', url: downloadUrl, maxBytes: VIDEO_MAX_BYTES });
-                if (!workerResponse || !workerResponse.buffer) throw new Error('Error al descargar el búfer de video desde el worker.');
+                let videoBuffer;
+                if (scraperResult.filePath) {
+                    videoBuffer = await fsp.readFile(scraperResult.filePath);
+                } else {
+                    const workerResponse = await dispatchMediaTask({ type: 'download_buffer', url: scraperResult.downloadURL, maxBytes: VIDEO_MAX_BYTES });
+                    if (!workerResponse || !workerResponse.buffer) throw new Error('Error al descargar el búfer de video desde el worker.');
+                    videoBuffer = workerResponse.buffer;
+                }
 
                 const videoTitle = scraperResult.title || videoSearchResult.title;
                 const caption = `${videoTitle}`;
-                const sendAsDocument = isDocument || sendVideoAsDocument(workerResponse.buffer);
+                const sendAsDocument = isDocument || sendVideoAsDocument(videoBuffer);
 
                 if (sendAsDocument) {
                     let processedThumbnail = Buffer.alloc(0);

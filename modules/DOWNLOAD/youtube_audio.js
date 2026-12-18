@@ -1,7 +1,8 @@
 import * as pix from 'pixcore';
+import fsp from 'node:fs/promises';
 import fetch from 'node-fetch';
 import { dispatchMediaTask } from '../../src/workers/workerPool.js';
-import { AUDIO_MAX_BYTES } from '../../src/utils/kirito-media.js';
+import { AUDIO_MAX_BYTES, cleanupMediaFile } from '../../src/utils/kirito-media.js';
 import { ytsearch, youtubeDownload } from '../../src/scrapers/kirito.js';
 
 const UA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
@@ -107,10 +108,15 @@ export const downloadsModule = {
                     (async () => {
                         try {
                             const scraperResult = await descargarMusicaKirito(videoUrl);
-                            const downloadUrl = scraperResult.downloadURL;
 
-                            const workerResponse = await dispatchMediaTask({ type: 'download_buffer', url: downloadUrl, maxBytes: AUDIO_MAX_BYTES });
-                            if (!workerResponse || !workerResponse.buffer) throw new Error('Error al descargar el búfer de audio desde el worker.');
+                            let audioBuffer;
+                            if (scraperResult.filePath) {
+                                audioBuffer = await fsp.readFile(scraperResult.filePath);
+                            } else {
+                                const workerResponse = await dispatchMediaTask({ type: 'download_buffer', url: scraperResult.downloadURL, maxBytes: AUDIO_MAX_BYTES });
+                                if (!workerResponse || !workerResponse.buffer) throw new Error('Error al descargar el búfer de audio desde el worker.');
+                                audioBuffer = workerResponse.buffer;
+                            }
 
                             const audioTitle = scraperResult.title || videoSearchResult.title;
                             const caption = `${audioTitle}`;
