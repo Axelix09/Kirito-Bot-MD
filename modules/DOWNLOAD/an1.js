@@ -30,7 +30,7 @@ export const an1Module = {
                         document: { url: filePath },
                         mimetype: 'application/vnd.android.package-archive',
                         fileName: `${title.replace(/[^\w\s.-]/g, '').trim()} v${version}.apk`,
-                        caption: `◈ APP: ${title}\n◈ VERSIÓN: ${version}\n◈ TAMAÑO: ${(size / 1048576).toFixed(1)}MB\n${global.developer}`
+                        caption: `◈ APP: ${title}\n◈ VERSIÓN: ${version}\n◈ TAMAÑO: ${(size / 1048576).toFixed(1)}MB`
                     }, { quoted: m });
 
                     await import('node:fs/promises').then(fsp => fsp.rm(filePath, { force: true }));

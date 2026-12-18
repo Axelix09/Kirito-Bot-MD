@@ -34,7 +34,7 @@ export const mediafireModule = {
                         document: { url: filePath },
                         mimetype: 'application/octet-stream',
                         fileName: info.name || 'mediafire-file',
-                        caption: `${info.name || ''}\n◈ TAMAÑO: ${(dl.size / 1048576).toFixed(1)}MB\n${global.developer}`
+                        caption: `${info.name || ''}\n◈ TAMAÑO: ${(dl.size / 1048576).toFixed(1)}MB`
                     }, { quoted: m });
 
                     await m.react('✅');

@@ -23,7 +23,7 @@ export const gdriveModule = {
                         document: { url: dl.path },
                         mimetype: dl.contentType || 'application/octet-stream',
                         fileName: info?.name || `gdrive-${dl.fileId}`,
-                        caption: `${info?.name || 'Archivo de Google Drive'}\n◈ TAMAÑO: ${((dl.size || 0) / 1048576).toFixed(1)}MB\n${global.developer}`
+                        caption: `${info?.name || 'Archivo de Google Drive'}\n◈ TAMAÑO: ${((dl.size || 0) / 1048576).toFixed(1)}MB`
                     }, { quoted: m });
 
                     await fsp.rm(dl.path, { force: true }).catch(() => {});
