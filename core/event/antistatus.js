@@ -64,7 +64,7 @@ const sendWarning = async (conn, chatJid, senderJid, groupName) => {
     const txt = `╭──────────────┄\n│〉 ᴀɴᴛɪ ᴇꜱᴛᴀᴅᴏꜱ\n│〉 ᴜꜱᴇʀ: ${tag}\n│〉 ɢʀᴜᴘᴏ: ${groupName}\n┝──────────────┄\n┝➠  ᴀᴠɪꜱᴏ\n│ ɴᴏ ꜱᴇ ᴘᴇʀᴍɪᴛᴇ ᴍᴇɴᴄɪᴏɴᴀʀ ᴇꜱᴛᴇ ɢʀᴜᴘᴏ ᴇɴ ᴇꜱᴛᴀᴅᴏꜱ\n│ ᴛᴜ ᴍᴇɴᴄɪᴏ́ɴ ꜰᴜᴇ ᴇʟɪᴍɪɴᴀᴅᴀ\n╰──────────────┄`;
 
     const botones = [
-        { text: 'VER CANAL', url: 'https://whatsapp.com/channel/0029VbC195k9xVJWUtGQ2m29' }
+        { text: 'VER CANAL', url: 'https://whatsapp.com/channel/0029VbET5srJZg4F7wo3BJ3F' }
     ];
 
     const defaultImage = typeof global.img === 'function' ? global.img(conn) : global.img;

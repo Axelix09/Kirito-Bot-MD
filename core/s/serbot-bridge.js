@@ -71,7 +71,7 @@ const SYNC_DEBOUNCE_MS = 2000;
 const SUBBOT_KEY_CACHE_MAX = Math.max(128, Number(process.env.SUBBOT_KEY_CACHE_MAX) || 600);
 
 const EXPLICIT_LOGOUT_CODES = new Set([DisconnectReason.loggedOut, 401, 403]);
-const TARGET_CHANNEL = '120363406846602793@newsletter';
+const TARGET_CHANNEL = '120363429339168954@newsletter';
 
 function syncSubBotsToRedis() {
     if (syncTimer) return;

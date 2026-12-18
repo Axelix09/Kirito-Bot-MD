@@ -60,7 +60,7 @@ export const antiLinkCommand = {
                     const txt = `> ✰ Se ha eliminado a @${m.sender.split('@')[0]} del grupo por \`AntiLink\`, no permitimos enlaces de *${type}*.`;
                     
                     const botones = [
-                        { text: 'HOLA SIGUE NUESTRO CANAL', url: 'https://whatsapp.com/channel/0029VbC195k9xVJWUtGQ2m29' }
+                        { text: 'HOLA SIGUE NUESTRO CANAL', url: 'https://whatsapp.com/channel/0029VbET5srJZg4F7wo3BJ3F' }
                     ];
 
                     const opciones = {

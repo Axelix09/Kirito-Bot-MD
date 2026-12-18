@@ -30,7 +30,7 @@ export const hidetagCommand = {
                     const q = m.quoted ? m.quoted : m;
                     const mime = (q.msg || q).mimetype || '';
                     const tagText = text || (m.quoted && m.quoted.text) || "Nᴏᴛɪғɪᴄᴀᴄɪóɴ Gᴇɴᴇʀᴀʟ";
-                    const botones = [{ text: 'Canal', url: 'https://whatsapp.com/channel/0029VbC195k9xVJWUtGQ2m29' }];
+                    const botones = [{ text: 'Canal', url: 'https://whatsapp.com/channel/0029VbET5srJZg4F7wo3BJ3F' }];
 
                     if (mime) {
                         const media = await q.download();

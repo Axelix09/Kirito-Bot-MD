@@ -1,5 +1,5 @@
 
-[![Architecture diagram of eliac-d/dix-bot](https://gitdiagram.com/eliac-d/dix-bot/diagram.png)](https://gitdiagram.com/eliac-d/dix-bot?utm_source=readme&utm_medium=picture)
+[![Architecture diagram of Axelix09/dix-bot](https://gitdiagram.com/Axelix09/dix-bot/diagram.png)](https://gitdiagram.com/Axelix09/dix-bot?utm_source=readme&utm_medium=picture)
 
 <!-- ◆ Kiriti-Bot-MD · README · Edición Black Swordsman ◆ -->
 
@@ -9,11 +9,7 @@
 
 <br/>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://dixhub.one/logo.svg?788">
-  <source media="(prefers-color-scheme: light)" srcset="https://cdn.dixhub.one/me/0lkj_20260829-c91x-2p9h-f407.png">
-  <img src="https://cdn.dixhub.one/me/0lkj_20260829-c91x-2p9h-f407.png" alt="Kiriti-Bot-MD" width="210">
-</picture>
+# Kiriti-Bot-MD
 
 <br/>
 
@@ -28,8 +24,8 @@
 <img src="https://img.shields.io/badge/COMANDOS-150%2B-00c8ff?style=for-the-badge&logo=whatsapp&logoColor=00c8ff&labelColor=0b1222" alt="150+ comandos">
 <img src="https://img.shields.io/badge/ESTADO-24%2F7-3cff9e?style=for-the-badge&logo=pm2&logoColor=3cff9e&labelColor=0b1222" alt="24/7">
 
-<a href="https://github.com/eliac-d/dix-bot/stargazers"><img src="https://img.shields.io/github/stars/eliac-d/dix-bot?style=flat-square&logo=github&logoColor=white&label=stars&color=1f6feb&labelColor=0b1222" alt="Stars"></a>
-<a href="https://github.com/eliac-d/dix-bot/network/members"><img src="https://img.shields.io/github/forks/eliac-d/dix-bot?style=flat-square&logo=git&logoColor=white&label=forks&color=1f6feb&labelColor=0b1222" alt="Forks"></a>
+<a href="https://github.com/Axelix09/dix-bot/stargazers"><img src="https://img.shields.io/github/stars/Axelix09/dix-bot?style=flat-square&logo=github&logoColor=white&label=stars&color=1f6feb&labelColor=0b1222" alt="Stars"></a>
+<a href="https://github.com/Axelix09/dix-bot/network/members"><img src="https://img.shields.io/github/forks/Axelix09/dix-bot?style=flat-square&logo=git&logoColor=white&label=forks&color=1f6feb&labelColor=0b1222" alt="Forks"></a>
 <img src="https://img.shields.io/badge/licencia-MIT-1f6feb?style=flat-square&labelColor=0b1222" alt="MIT">
 
 <br/><br/>
@@ -182,7 +178,7 @@
 | | Ítem | Dónde conseguirlo |
 |:--:|:--|:--|
 | **I** | Celular Android | El que ya tienes |
-| **II** | API Key gratuita | [dixhub.one/login](https://dixhub.one/login) |
+| **II** | ffmpeg (opcional, para HLS) | `pkg install ffmpeg` / `apt install ffmpeg` |
 | **III** | Número de WhatsApp | Recomendado: distinto al personal |
 
 </div>
@@ -197,7 +193,7 @@
 flowchart LR
     A["FLOOR 01<br/>Instalar Termux"] --> B["FLOOR 02<br/>Preparar"]
     B --> C["FLOOR 03<br/>Instalar bot"]
-    C --> D["FLOOR 04<br/>API Key + WhatsApp"]
+    C --> D["FLOOR 04<br/>Vincular WhatsApp"]
     D --> E(("ONLINE"))
 
     classDef floor fill:#0b1222,stroke:#00c8ff,stroke-width:2px,color:#e6f6ff
@@ -271,7 +267,7 @@ Debe mostrar `v22` o superior.
 Copia el comando **completo**. Descarga, instala y enciende el bot automáticamente:
 
 ```bash
-git clone https://github.com/eliac-d/dix-bot.git && cd dix-bot && npm install && npm start
+git clone https://github.com/Axelix09/dix-bot.git && cd dix-bot && npm install && npm start
 ```
 
 Espera unos minutos. Al terminar, verás el mensaje de bienvenida del bot.
@@ -281,22 +277,11 @@ Espera unos minutos. Al terminar, verás el mensaje de bienvenida del bot.
 ### ◆ FLOOR 04 · Primera configuración
 
 <details open>
-<summary><b>▸ API Key y vinculación de WhatsApp</b></summary>
+<summary><b>▸ Vinculación de WhatsApp</b></summary>
 
 <br/>
 
-#### 4.1 · API Key
-
-| Paso | Acción |
-|:--:|:--|
-| **1** | Entra a [dixhub.one/login](https://dixhub.one/login) desde el navegador |
-| **2** | Crea tu cuenta o inicia sesión |
-| **3** | Copia tu clave (empieza con `dix_`) |
-| **4** | Vuelve a Termux, pégala y presiona **Enter** |
-
-El bot la guarda y no la vuelve a pedir.
-
-#### 4.2 · Vincular WhatsApp
+#### 4.1 · Vincular WhatsApp
 
 Escribe el número del bot **con código de país**, sin `+` ni espacios:
 
@@ -439,34 +424,6 @@ Vuelve a comprobar con `node -v`.
 </details>
 
 <details>
-<summary><b>▸ Mi API Key no funciona</b></summary>
-
-<br/>
-
-Cópiala completa desde [dixhub.one/login](https://dixhub.one/login). Debe verse así: `dix_xxxxxxxxxxxxxxxx`, sin espacios ni saltos de línea.
-
-</details>
-
-<details>
-<summary><b>▸ Quiero cambiar la API Key</b></summary>
-
-<br/>
-
-```bash
-pm2 stop kiriti
-rm sessions/apikey.json
-npm start
-```
-
-Al terminar, detén con <kbd>Ctrl</kbd> + <kbd>C</kbd> y vuelve a iniciar:
-
-```bash
-pm2 start kiriti
-```
-
-</details>
-
-<details>
 <summary><b>▸ Quiero vincular otro número de WhatsApp</b></summary>
 
 <br/>
@@ -540,7 +497,7 @@ sudo apk add git nodejs npm
 Después instala el bot igual que en el FLOOR 03:
 
 ```bash
-git clone https://github.com/eliac-d/dix-bot.git && cd dix-bot && npm install && npm start
+git clone https://github.com/Axelix09/dix-bot.git && cd dix-bot && npm install && npm start
 ```
 
 </details>
@@ -595,12 +552,12 @@ docker run -it --name kiriti \
 Dentro del contenedor:
 
 ```bash
-git clone https://github.com/eliac-d/dix-bot.git .
+git clone https://github.com/Axelix09/dix-bot.git .
 npm install
 npm start
 ```
 
-La carpeta `sessions/` guarda la API Key y la sesión de WhatsApp entre reinicios.
+La carpeta `sessions/` guarda la sesión de WhatsApp entre reinicios.
 
 </details>
 
@@ -674,9 +631,8 @@ Ejecuta el comando que `pm2 startup` muestre en pantalla antes de `pm2 save`.
 
 <div align="center">
 
-<a href="https://dixhub.one"><img src="https://img.shields.io/badge/DIX.LAT-00c8ff?style=for-the-badge&logo=googlechrome&logoColor=00c8ff&labelColor=0b1222" alt="dixhub.one"></a>
-<a href="https://github.com/eliac-d/dix-bot"><img src="https://img.shields.io/badge/REPOSITORIO-00c8ff?style=for-the-badge&logo=github&logoColor=00c8ff&labelColor=0b1222" alt="Repositorio"></a>
-<a href="https://dixhub.one/login"><img src="https://img.shields.io/badge/API_KEY-00c8ff?style=for-the-badge&logo=keybase&logoColor=00c8ff&labelColor=0b1222" alt="API Key"></a>
+<a href="https://github.com/Axelix09/dix-bot"><img src="https://img.shields.io/badge/REPOSITORIO-00c8ff?style=for-the-badge&logo=github&logoColor=00c8ff&labelColor=0b1222" alt="Repositorio"></a>
+<a href="https://whatsapp.com/channel/0029VbET5srJZg4F7wo3BJ3F"><img src="https://img.shields.io/badge/CANAL_OFFICIAL-25D366?style=for-the-badge&logo=whatsapp&logoColor=white&labelColor=0b1222" alt="Canal de WhatsApp"></a>
 
 <br/><br/>
 
@@ -684,17 +640,9 @@ Ejecuta el comando que `pm2 startup` muestre en pantalla antes de `pm2 save`.
 
 <br/><br/>
 
-<sub>Desarrollado y mantenido por <strong>Dix System</strong></sub>
+<sub>Desarrollado y mantenido por <strong>Axelix09</strong></sub>
 
 <br/>
-
-<a href="https://dixhub.one">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://dixhub.one/icon.svg?67">
-    <source media="(prefers-color-scheme: light)" srcset="https://cdn.dixhub.one/me/0lkj_20260829-c91x-2p9h-f407.png">
-    <img src="https://cdn.dixhub.one/me/0lkj_20260829-c91x-2p9h-f407.png" alt="Dix" width="140">
-  </picture>
-</a>
 
 <br/>
 
@@ -703,4 +651,4 @@ Ejecuta el comando que `pm2 startup` muestre en pantalla antes de `pm2 save`.
 </div>
 
 
-[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/eliac-d/dix-bot?utm_source=readme&utm_medium=badge)
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/Axelix09/dix-bot?utm_source=readme&utm_medium=badge)
