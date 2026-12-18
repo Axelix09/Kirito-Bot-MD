@@ -9,6 +9,7 @@ import axios from 'axios';
 import https from 'node:https';
 import { YT } from './dk-ytdl.js';
 import { DAILY_LIMIT_MESSAGE, assertNoLimit, KiritoLimitError } from '../utils/kiritoLimit.js';
+import { downloadMediaToFile } from '../utils/kirito-media.js';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
@@ -211,6 +212,40 @@ export async function youtubeDownload(query, type = 'video') {
             `ytdl: ${dkError?.message || dkError} | dix: ${dixError?.message || dixError}`
         );
     }
+}
+
+/* Descarga a archivo con respaldo real: si la descarga de una fuente falla
+   (socket hang up, timeout, HTTP), prueba la siguiente fuente. */
+export async function youtubeFallbackToFile(videoUrl, esAudio, maxBytes, excludeSource = null) {
+    const url = cleanYoutubeUrl(videoUrl);
+    const errores = [];
+
+    if (excludeSource !== 'dk-ytdl') {
+        try {
+            const dk = esAudio ? await YT.mp3(url) : await YT.mp4(url, 'best');
+            if (dk.path) {
+                return { path: dk.path, tempDir: dk.tempDir ?? null, title: dk.meta?.title || dk.title || 'Video de YouTube', source: 'dk-ytdl' };
+            }
+            if (dk.videoUrl) {
+                const dl = await downloadMediaToFile(dk.videoUrl, maxBytes);
+                return { path: dl.path, tempDir: null, title: dk.meta?.title || dk.title || 'Video de YouTube', source: 'dk-ytdl' };
+            }
+            throw new Error('sin archivo ni enlace');
+        } catch (e) {
+            errores.push(`ytdl: ${e.message || e}`);
+        }
+    }
+
+    try {
+        const d = await dixFallback(url, esAudio);
+        const dl = await downloadMediaToFile(d.url, maxBytes);
+        return { path: dl.path, tempDir: null, title: d.title, source: 'dixhub' };
+    } catch (e) {
+        if (e instanceof KiritoLimitError) throw e;
+        errores.push(`dix: ${e.message || e}`);
+    }
+
+    throw new Error(`No se pudo descargar de YouTube con los respaldos. ${errores.join(' | ')}`);
 }
 
 /* ---------- Redes sociales: postfetch (principal) + xazepysk (respaldo) ---------- */
