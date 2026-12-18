@@ -1,12 +1,17 @@
-const API_URL = 'https://dixhub.one/v1/akinator';
-const API_KEY = apikey;
+import { getAkinatorClient } from '../../src/scrapers/akinator.js';
+
 const MAX_IDLE = 15 * 60 * 1000;
-const LANGUAGE = 'es';
 
 const THEME_LABELS = {
     characters: 'Personajes',
     animals: 'Animales',
     objects: 'Objetos'
+};
+
+const THEME_IDS = {
+    characters: 1,
+    objects: 2,
+    animals: 14
 };
 
 const ANSWER_INDEX = {
@@ -30,109 +35,6 @@ const YES_WORDS = ['si', 'yes', '0'];
 const NO_WORDS = ['no', '1'];
 const BACK_WORDS = ['atras', 'back', 'undo'];
 const EXIT_WORDS = ['saliraki', 'delaki', 'abandonar'];
-
-const ENDPOINT = (() => {
-    try {
-        const u = new URL(API_URL);
-        u.protocol = 'https:';
-        return u.origin + u.pathname;
-    } catch {
-        return API_URL;
-    }
-})();
-
-const extractSession = (raw) => {
-    if (!raw || typeof raw !== 'object') return null;
-    const candidates = [
-        raw.session,
-        raw.sessionToken,
-        raw.session_token,
-        raw.token,
-        raw.sid,
-        raw.data?.session,
-        raw.data?.sessionToken,
-        raw.data?.token,
-        raw.result?.session,
-        raw.session?.session,
-        raw.session?.token
-    ];
-    for (const c of candidates) {
-        if (typeof c === 'string' && c.trim().length > 0) {
-            return c.trim();
-        }
-    }
-    return null;
-};
-
-const buildEndpointUrl = (payload = {}) => {
-    const endpoint = new URL(ENDPOINT);
-    if (API_KEY) {
-        endpoint.searchParams.set('apikey', API_KEY);
-    }
-    if (payload.action) {
-        endpoint.searchParams.set('action', String(payload.action));
-    }
-    return endpoint.toString();
-};
-
-const callAkiApi = async (payload) => {
-    const headers = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-    };
-    if (API_KEY) {
-        headers['x-api-key'] = API_KEY;
-    }
-
-    const res = await fetch(buildEndpointUrl(payload), {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload),
-        redirect: 'follow'
-    });
-
-    let data;
-    try {
-        data = await res.json();
-    } catch {
-        throw new Error(`Respuesta inválida del servidor (HTTP ${res.status})`);
-    }
-
-    if (data && data.service === 'akinator-api' && typeof data.session !== 'string') {
-        throw new Error('El endpoint respondió desde su rama GET (redirect HTTP). Usa https:// en API_URL.');
-    }
-
-    const isOk = data?.ok === true || data?.success === true;
-    if (!res.ok || !isOk) {
-        const errMsg = typeof data?.error === 'string'
-            ? data.error
-            : data?.error?.message || `Error HTTP ${res.status}`;
-        throw new Error(errMsg);
-    }
-
-    const merged = data?.data && typeof data.data === 'object' ? { ...data, ...data.data } : { ...data };
-    const resolvedSession = extractSession(merged) || extractSession(data);
-    if (resolvedSession) {
-        merged.session = resolvedSession;
-    }
-    return merged;
-};
-
-const confirmWin = async (session, fallbackName) => {
-    let name = fallbackName || 'Desconocido';
-    for (let i = 0; i < 3; i++) {
-        try {
-            const winData = await callAkiApi({ action: 'win', session });
-            if (winData && typeof winData.name === 'string' && winData.name.trim()) {
-                name = winData.name.trim();
-            }
-            return name;
-        } catch {
-            await new Promise((r) => setTimeout(r, 800 * (i + 1)));
-        }
-    }
-    return name;
-};
 
 const normalize = (text) =>
     String(text || '')
@@ -215,17 +117,16 @@ const sendProposal = async (conn, m, game) => {
 const applyResult = async (conn, m, game, result) => {
     const r = result || {};
 
-    if (r.session) game.session = r.session;
     game.updated = Date.now();
     game.step = r.step ?? game.step;
     game.progression = r.progression ?? game.progression;
 
     if (r.won === true) {
-        const w = r.win || {};
+        const w = game.aki?.winResult || {};
         game.proposal = {
             name: w.name || 'Desconocido',
             desc: w.description || null,
-            photo: photoUrl(w.photo)
+            photo: photoUrl(w.pictureUrl)
         };
         return sendProposal(conn, m, game);
     }
@@ -267,15 +168,12 @@ const handleBack = async (conn, m, game) => {
     if (game.numQuestion <= 1) {
         return conn.sendMessage(m.chat, { text: `⚠️ Ya estás en la primera pregunta.` }, { quoted: m });
     }
-    if (!game.session) {
+    if (!game.aki) {
         return conn.sendMessage(m.chat, { text: `❌ Sesión de partida no encontrada.` }, { quoted: m });
     }
     await m.react('↩️');
     try {
-        const result = await callAkiApi({
-            action: 'back',
-            session: game.session
-        });
+        const result = await game.aki.back();
         game.numQuestion = Math.max(1, game.numQuestion - 1);
         await applyResult(conn, m, game, result);
     } catch (e) {
@@ -284,13 +182,13 @@ const handleBack = async (conn, m, game) => {
 };
 
 const handleProposal = async (conn, m, game, key) => {
-    if (!game.session) {
+    if (!game.aki) {
         return conn.sendMessage(m.chat, { text: `❌ Sesión de partida no encontrada.` }, { quoted: m });
     }
     await m.react('⏳');
     try {
         if (YES_WORDS.includes(key)) {
-            const name = await confirmWin(game.session, game.proposal.name);
+            const name = game.aki.winResult?.name || game.proposal?.name || 'Desconocido';
             delete global.akiGames[m.chat];
             await m.react('🎉');
             return conn.sendMessage(
@@ -302,10 +200,7 @@ const handleProposal = async (conn, m, game, key) => {
                 { quoted: m }
             );
         }
-        const result = await callAkiApi({
-            action: 'continue',
-            session: game.session
-        });
+        const result = await game.aki.continue();
         await m.react('✅');
         await applyResult(conn, m, game, result);
     } catch (e) {
@@ -314,16 +209,12 @@ const handleProposal = async (conn, m, game, key) => {
 };
 
 const handleAnswer = async (conn, m, game, index) => {
-    if (!game.session) {
+    if (!game.aki) {
         return conn.sendMessage(m.chat, { text: `❌ Sesión de partida no encontrada.` }, { quoted: m });
     }
     await m.react('⏳');
     try {
-        const result = await callAkiApi({
-            action: 'answer',
-            session: game.session,
-            answer: index
-        });
+        const result = await game.aki.answer(index);
         game.numQuestion += 1;
         await m.react('✅');
         await applyResult(conn, m, game, result);
@@ -346,22 +237,21 @@ const startGame = async (m, conn, args) => {
     await m.react('🔮');
 
     try {
-        const first = await callAkiApi({
-            action: 'start',
-            language: LANGUAGE,
-            theme: themeKey,
+        const AkinatorClient = await getAkinatorClient();
+        const aki = new AkinatorClient({
+            language: 'es',
+            theme: THEME_IDS[themeKey],
             childMode
         });
 
-        if (!first.session) {
-            throw new Error('La API no devolvió un token de session válido al iniciar.');
-        }
+        const first = await aki.start();
+
         if (typeof first.question !== 'string' || !first.question) {
-            throw new Error('La API no devolvió una pregunta inicial.');
+            throw new Error('Akinator no devolvió una pregunta inicial.');
         }
 
         const game = {
-            session: first.session,
+            aki,
             player: m.sender,
             msgIds: [],
             question: first.question,
