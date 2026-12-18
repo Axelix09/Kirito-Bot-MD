@@ -51,7 +51,7 @@ export const downloadsModule = {
                         });
                     }
 
-                    await inapp({chat: m.chat, conn: conn, text: outputMessage.trim(), title: name(conn)});
+                    await global.inapp({chat: m.chat, conn: conn, text: outputMessage.trim(), title: name(conn)});
 
                 } catch (error) {
                     console.error('Error en comando investigar:', error);
