@@ -15,9 +15,9 @@ export const c = {
 };
 
 const LOGO = [
-    '█▀▄ ▀█▀ █ █',
-    '█ █  █  ▀▄▀',
-    '█▄▀ ▄█▄ █ █'
+    '█▄▄ ▄ ▀█▀ █▀▄▄ ▀█▀ █▀▀',
+    '█ ▀▄▀  █  █ ▀█  █  █ █',
+    '█   █ ▄█▄ █  █ ▄█▄ ▀▀▀'
 ];
 
 const GRADIENT = [c.cyan, c.accent, c.pink];
@@ -68,7 +68,7 @@ export function printBanner() {
     LOGO.forEach((line, i) => lines.push(center(line, w, GRADIENT[i].bold)));
     lines.push(center('S Y S T E M', w, c.dim));
     lines.push(c.dim('─'.repeat(w)));
-    lines.push(center('Kiriti-Bot-MD', w, c.cyan));
+    lines.push(center('Kirito-Bot-MD', w, c.cyan));
     lines.push('');
     stdout.write(lines.join('\n') + '\n');
 }
