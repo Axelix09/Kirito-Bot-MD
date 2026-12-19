@@ -3,6 +3,7 @@
  * Port ESM del scraper principal de DK (ytdl-core), portado de ZenBot para Kirito-Bot-MD.
  */
 
+import { ffmpegBin } from '../utils/ffmpeg.js';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
@@ -117,8 +118,9 @@ function availableMp4Qualities(formats) {
 }
 
 async function muxVideoAudio(videoPath, audioPath, outputPath) {
+  const bin = await ffmpegBin();
   await new Promise((resolve, reject) => {
-    const child = spawn('ffmpeg', [
+    const child = spawn(bin, [
       '-nostdin', '-hide_banner', '-loglevel', 'error', '-y',
       '-i', videoPath, '-i', audioPath,
       '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k',
@@ -135,8 +137,9 @@ async function muxVideoAudio(videoPath, audioPath, outputPath) {
 }
 
 async function transcodeToMp3(stream, destination) {
+  const bin = await ffmpegBin();
   await new Promise((resolve, reject) => {
-    const child = spawn('ffmpeg', [
+    const child = spawn(bin, [
       '-nostdin', '-hide_banner', '-loglevel', 'error', '-y',
       '-i', 'pipe:0', '-vn', '-ar', '44100', '-ac', '2',
       '-b:a', '128k', '-codec:a', 'libmp3lame', '-q:a', '5', '-f', 'mp3', destination

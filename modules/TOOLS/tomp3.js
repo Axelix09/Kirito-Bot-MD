@@ -1,7 +1,7 @@
-import { exec } from 'child_process';
 import fs from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
+import { runFfmpeg } from '../../src/utils/ffmpeg.js';
 
 export const tomp3Command = {
     category: 'tools',
@@ -26,13 +26,16 @@ export const tomp3Command = {
 
                     fs.writeFileSync(tempVideo, buffer);
 
-                    exec(`ffmpeg -i ${tempVideo} -vn -acodec libmp3lame -ab 128k ${tempAudio}`, async (err) => {
+                    try {
+                        await runFfmpeg(['-y', '-i', tempVideo, '-vn', '-acodec', 'libmp3lame', '-ab', '128k', tempAudio]);
+                    } catch (err) {
                         if (fs.existsSync(tempVideo)) fs.unlinkSync(tempVideo);
+                        await m.react('✖️');
+                        return m.reply(`> ⚔ Error en conversión: ${err.message}`);
+                    }
 
-                        if (err) {
-                            await m.react('✖️');
-                            return m.reply('> ⚔ Error en conversión.');
-                        }
+                    {
+                        if (fs.existsSync(tempVideo)) fs.unlinkSync(tempVideo);
 
                         const audioBuffer = fs.readFileSync(tempAudio);
 
@@ -44,7 +47,7 @@ export const tomp3Command = {
                         await m.react('✅');
 
                         if (fs.existsSync(tempAudio)) fs.unlinkSync(tempAudio);
-                    });
+                    }
 
                 } catch (e) {
                     await m.react('✖️');

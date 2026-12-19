@@ -1,15 +1,12 @@
 import fsp from 'node:fs/promises';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { soundcloudDownload } from '../../src/scrapers/zen/soundcloud.js';
 import { runtimePath } from '../../src/utils/kirito-tmp.js';
 import { AUDIO_MAX_BYTES, downloadMediaToFile } from '../../src/utils/kirito-media.js';
-
-const execFileAsync = promisify(execFile);
+import { runFfmpeg } from '../../src/utils/ffmpeg.js';
 
 async function hlsToMp3(hlsUrl) {
     const filePath = runtimePath('soundcloud', 'mp3');
-    await execFileAsync('ffmpeg', [
+    await runFfmpeg([
         '-v', 'quiet',
         '-i', hlsUrl,
         '-vn',

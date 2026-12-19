@@ -6,13 +6,11 @@ import {
 } from '@whiskeysockets/baileys'
 
 import { randomBytes } from 'node:crypto'
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
+import { runFfmpeg } from '../../src/utils/ffmpeg.js'
 
-const execFileAsync = promisify(execFile)
 const DURACION_MAXIMA = 25
 const SEGUNDOS_SESION = 60
 
@@ -379,7 +377,7 @@ function esWebpAnimado(buffer) {
 
 async function tieneStreamDeVideo(ruta) {
         try {
-                await execFileAsync('ffmpeg', [
+                await runFfmpeg([
                         '-v', 'error',
                         '-i', ruta,
                         '-map', '0:v:0',
@@ -401,7 +399,7 @@ async function normalizarColorVideo(rutaEntrada, rutaFija) {
 
         for (const filtro of filtros) {
                 try {
-                        await execFileAsync('ffmpeg', [
+                        await runFfmpeg([
                                 '-y',
                                 '-i', rutaEntrada,
                                 '-map', '0:v:0',
@@ -430,7 +428,7 @@ async function convertirVideoWebp(buffer) {
         let entradaFinal = rutaEntrada
 
         const intentarCodificacion = async (ruta, fps, calidad) => {
-                await execFileAsync('ffmpeg', [
+                await runFfmpeg([
                         '-y',
                         '-i', ruta,
                         '-t', String(DURACION_MAXIMA),
@@ -492,7 +490,7 @@ async function convertirImagenWebp(buffer, segundos = 5) {
         try {
                 await fs.writeFile(rutaEntrada, buffer)
 
-                await execFileAsync('ffmpeg', [
+                await runFfmpeg([
                         '-y',
                         '-loop', '1',
                         '-t', String(Math.max(1, Math.min(segundos, DURACION_MAXIMA))),
@@ -585,7 +583,7 @@ async function convertirAOggOpus(buffer, extension = 'mp3') {
         try {
                 await fs.writeFile(rutaEntrada, buffer)
 
-                const { stderr } = await execFileAsync('ffmpeg', [
+                const { stderr } = await runFfmpeg([
                         '-y',
                         '-i', rutaEntrada,
                         '-vn',

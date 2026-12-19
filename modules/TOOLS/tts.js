@@ -2,10 +2,7 @@
 import tts from '../../src/scrapers/tts.js';
 import { runtimePath } from '../../src/utils/kirito-tmp.js';
 import { mkdir, writeFile, readFile, rm } from 'node:fs/promises';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
-
-const execFileAsync = promisify(execFile);
+import { runFfmpeg } from '../../src/utils/ffmpeg.js';
 
 const VOCES = {
     mx: 'es-MX-DaliaNeural', ar: 'es-AR-ElenaNeural', es: 'es-ES-ElviraNeural',
@@ -60,7 +57,7 @@ export const ttsCommand = {
                 try {
                     await mkdir(origen.slice(0, origen.lastIndexOf('/')), { recursive: true });
                     await writeFile(origen, audio);
-                    await execFileAsync('ffmpeg', ['-i', origen, '-c:a', 'libopus', '-b:a', '32k', '-vbr', 'on', '-compression_level', '10', '-application', 'voip', salida], { timeout: 60000 });
+                    await runFfmpeg(['-i', origen, '-c:a', 'libopus', '-b:a', '32k', '-vbr', 'on', '-compression_level', '10', '-application', 'voip', salida], { timeout: 60000 });
                     const buffer = await readFile(salida);
                     await conn.sendMessage(m.chat, { audio: buffer, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m });
                     await m.react('✅');
