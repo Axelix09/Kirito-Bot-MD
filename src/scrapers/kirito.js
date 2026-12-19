@@ -1,6 +1,7 @@
 import axios from 'axios';
 import https from 'node:https';
 import { downloadMediaToFile } from '../utils/kirito-media.js';
+import { y2mateDownload } from './y2mate.js';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
@@ -112,34 +113,22 @@ async function ssyoutubeInfo(videoUrl) {
     };
 }
 
-const CLIPTO_API = 'https://www.clipto.com/api/youtube';
-const cliptoClient = axios.create({
-    baseURL: CLIPTO_API,
-    timeout: 30000,
-    headers: { Accept: 'application/json, */*', 'Content-Type': 'application/json', 'User-Agent': UA, Origin: 'https://www.clipto.com', Referer: 'https://www.clipto.com/' }
-});
-
-async function cliptoInfo(videoUrl) {
+async function y2mateInfo(videoUrl) {
     const url = cleanYoutubeUrl(videoUrl);
-    const { data } = await cliptoClient.post('', { url });
-    if (!data || data.success === false || data.error) throw new Error(data?.error || data?.message || 'Error desconocido');
-    const medias = Array.isArray(data.medias) ? data.medias : [];
-    const progressive = medias.find((m) => m?.type === 'video' && /video\/mp4/i.test(m.mimeType || '') && /mp4a/i.test(m.mimeType || '') && m.url);
-    const audios = medias
-        .filter((m) => m?.type === 'audio' && /audio\/mp4/i.test(m.mimeType || '') && m.url)
-        .sort((a, b) => Number(b.bitrate || 0) - Number(a.bitrate || 0));
-    const audio = audios[0] || null;
-    if (!progressive && !audio) throw new Error('Clipto no devolvió medios descargables');
+    const data = await y2mateDownload(url);
+    const audio = data.download?.audio || {};
+    const video = data.download?.video || {};
+    const audioLink = audio['320kbps'] || Object.values(audio)[0] || null;
+    const videoLink = video['720p'] || video['360p'] || data.download?.high || data.download?.low || null;
+    if (!audioLink && !videoLink) throw new Error('No se pudieron obtener enlaces de descarga');
     return {
         title: data.title || '',
-        thumb: data.thumbnail || '',
-        duration: Number(data.duration) || 0,
-        videoUrl: progressive?.url || null,
-        videoQuality: progressive?.quality || progressive?.label || '360p',
-        audioUrl: audio?.url || null,
-        audioMime: 'audio/mp4',
-        audioExt: 'm4a',
-        audioQuality: audio?.label || audio?.quality || 'm4a'
+        thumb: data.thumb || '',
+        author: data.author || '',
+        videoUrl: videoLink,
+        videoQuality: video['720p'] ? '720p' : '360p',
+        audioUrl: audioLink,
+        audioQuality: '320kbps MP3'
     };
 }
 
@@ -150,6 +139,26 @@ export async function youtubeDownload(query, type = 'video') {
         const found = (await ytsearch(videoUrl, 1))[0];
         if (!found) throw new Error('No se encontraron resultados en YouTube.');
         videoUrl = found.url;
+    }
+
+    let y2Error = null;
+    try {
+        const info = await y2mateInfo(videoUrl);
+        const url = esAudio ? info.audioUrl : info.videoUrl;
+        if (!url) throw new Error('No se pudo obtener el enlace de descarga');
+        return {
+            url,
+            title: info.title || 'Video de YouTube',
+            canal: info.author || 'YouTube',
+            duracion: '0:00',
+            miniatura: info.thumb || '',
+            quality: esAudio ? info.audioQuality : info.videoQuality,
+            mime: esAudio ? 'audio/mpeg' : 'video/mp4',
+            ext: esAudio ? 'mp3' : 'mp4',
+            source: 'y2mate'
+        };
+    } catch (error) {
+        y2Error = error;
     }
 
     let ssError = null;
@@ -172,35 +181,34 @@ export async function youtubeDownload(query, type = 'video') {
         ssError = error;
     }
 
-    let cliptoError = null;
-    try {
-        const info = await cliptoInfo(videoUrl);
-        const url = esAudio ? info.audioUrl : info.videoUrl;
-        if (!url) throw new Error('No se pudo obtener el enlace de descarga');
-        return {
-            url,
-            title: info.title || 'Video de YouTube',
-            canal: 'YouTube',
-            duracion: duracionTexto(info.duration),
-            miniatura: info.thumb || '',
-            quality: esAudio ? info.audioQuality : info.videoQuality,
-            mime: esAudio ? info.audioMime : 'video/mp4',
-            ext: esAudio ? info.audioExt : 'mp4',
-            source: 'clipto'
-        };
-    } catch (error) {
-        cliptoError = error;
-    }
-
     throw new Error(
-        `No se pudo descargar de YouTube. SSYouTube: ${ssError?.message || ssError} | ` +
-        `Clipto: ${cliptoError?.message || cliptoError}`
+        `No se pudo descargar de YouTube. y2mate: ${y2Error?.message || y2Error} | ` +
+        `SSYouTube: ${ssError?.message || ssError}`
     );
 }
 
 export async function youtubeFallbackToFile(videoUrl, esAudio, maxBytes, excludeSource = null) {
     const url = cleanYoutubeUrl(videoUrl);
     const errores = [];
+
+    if (excludeSource !== 'y2mate') {
+        try {
+            const info = await y2mateInfo(url);
+            const link = esAudio ? info.audioUrl : info.videoUrl;
+            if (!link) throw new Error('sin enlace de descarga');
+            const dl = await downloadMediaToFile(link, maxBytes);
+            return {
+                path: dl.path,
+                tempDir: null,
+                title: info.title || 'Video de YouTube',
+                mime: esAudio ? 'audio/mpeg' : 'video/mp4',
+                ext: esAudio ? 'mp3' : 'mp4',
+                source: 'y2mate'
+            };
+        } catch (e) {
+            errores.push(`y2mate: ${e.message || e}`);
+        }
+    }
 
     if (excludeSource !== 'ssyoutube') {
         try {
@@ -218,25 +226,6 @@ export async function youtubeFallbackToFile(videoUrl, esAudio, maxBytes, exclude
             };
         } catch (e) {
             errores.push(`ssyoutube: ${e.message || e}`);
-        }
-    }
-
-    if (excludeSource !== 'clipto') {
-        try {
-            const info = await cliptoInfo(url);
-            const link = esAudio ? info.audioUrl : info.videoUrl;
-            if (!link) throw new Error('sin enlace de descarga');
-            const dl = await downloadMediaToFile(link, maxBytes);
-            return {
-                path: dl.path,
-                tempDir: null,
-                title: info.title || 'Video de YouTube',
-                mime: esAudio ? info.audioMime : 'video/mp4',
-                ext: esAudio ? info.audioExt : 'mp4',
-                source: 'clipto'
-            };
-        } catch (e) {
-            errores.push(`clipto: ${e.message || e}`);
         }
     }
 
