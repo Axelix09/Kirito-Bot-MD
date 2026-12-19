@@ -1,7 +1,7 @@
-/*
- * © Created by AxelDev09 🔥
- * Port ESM del scraper principal de DK (ytdl-core), portado de ZenBot para Kirito-Bot-MD.
- */
+
+
+
+
 
 import { ffmpegBin } from '../utils/ffmpeg.js';
 import fs from 'node:fs';
@@ -277,7 +277,7 @@ class YT {
       return { ...metadata, quality: progressive.qualityLabel || `${formatHeight(progressive)}p`, contentLength: progressive.contentLength, videoUrl: progressive.url };
     }
 
-    // YouTube suele separar video y audio en streams adaptativos; FFmpeg los une.
+    
     if (!videoFormat) {
       videoFormat = bestFormat(formats, (format) => format.hasVideo && !format.hasAudio && format.container === 'mp4');
     }

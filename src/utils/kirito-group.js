@@ -1,5 +1,5 @@
-/* Protección de moderación: nunca aplicar antis/warn/kick a admins ni al creador del bot.
-   Las comparaciones son por dígitos para que funcionen aunque el remitente venga como JID LID. */
+
+
 
 export const digitsDe = (jid) => {
     const num = String(jid || '').split('@')[0].replace(/\D/g, '');

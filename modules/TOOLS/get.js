@@ -1,7 +1,7 @@
 import fetch from 'node-fetch'
 import { format } from 'util'
 
-// Cabeceras extraídas de tu navegador
+
 const getHumanHeaders = (customReferer = null) => ({
     "user-agent": "Mozilla/5.0 (Linux; Android 15; NIC-LX3 Build/HONORNIC-L43; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/152.0.7977.64 Mobile Safari/537.36",
     "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",

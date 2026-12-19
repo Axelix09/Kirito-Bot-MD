@@ -2,9 +2,9 @@ global.antispamGroups = global.antispamGroups || {};
 const spamMap = new Map();
 
 const MAX_WARNS = 3;
-const SPAM_THRESHOLD = 5;      // Se activa al intentar enviar 2 comandos
-const SPAM_INTERVAL = 5000;    // En menos de 5 segundos
-const COOLDOWN_TIME = 600000;  // Cooldown de 10 minutos
+const SPAM_THRESHOLD = 5;      
+const SPAM_INTERVAL = 5000;    
+const COOLDOWN_TIME = 600000;  
 
 export const antiSpamModule = {
     category: 'GROUP',
@@ -53,7 +53,7 @@ export const antiSpamModule = {
                     if (global.antispamGroups[m.chat] === false) return false;
                     if (m.isBaileys || m.fromMe) return false;
 
-                    // Eximir a Owners y Admins
+                    
                     if (isROwner || isAdmin) return false;
 
                     const text = (m.text || '').trim();
@@ -67,7 +67,7 @@ export const antiSpamModule = {
                     const userKey = `${m.chat}-${m.sender}`;
                     const userData = spamMap.get(userKey) || { count: 0, lastTime: 0, cooldownUntil: 0 };
 
-                    // Si el usuario está silenciado por spam
+                    
                     if (now < userData.cooldownUntil) {
                         if (isBotAdmin) {
                             await conn.sendMessage(m.chat, { delete: m.key }).catch(() => null);

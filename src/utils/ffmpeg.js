@@ -1,5 +1,5 @@
-/* Runner central de FFmpeg: binario resoluble (FFMPEG_PATH o PATH), cola con
-   concurrencia limitada, timeouts y errores con stderr legible. */
+
+
 
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';

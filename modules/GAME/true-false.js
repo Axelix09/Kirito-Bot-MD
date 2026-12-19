@@ -1,5 +1,5 @@
 const data = [
-  // --- Preguntas de la base original ---
+  
   { p: "El corazón de un camarón está en su cabeza.", r: "VERDADERO", nota: "Se encuentra en el cefalotórax, la fusión de la cabeza y el tórax." },
   { p: "Los seres humanos pueden respirar y tragar al mismo tiempo.", r: "FALSO", nota: "La epiglotis sella las vías respiratorias al tragar para evitar ahogamientos." },
   { p: "Las abejas pueden reconocer rostros humanos.", r: "VERDADERO", nota: "Utilizan un tipo de procesamiento visual combinado similar al de los humanos." },
@@ -26,7 +26,7 @@ const data = [
   { p: "El desierto más grande del mundo es el Sáhara.", r: "FALSO", nota: "La Antártida es el desierto más grande del planeta por sus escasísimas precipitaciones." },
   { p: "Las uñas de las manos crecen más rápido que las de los pies.", r: "VERDADERO", nota: "Reciben mayor flujo sanguíneo y estímulo mecánico continuo." },
 
-  // --- Preguntas adicionales ---
+  
   { p: "Las moscas domésticas viven en promedio solo 24 horas.", r: "FALSO", nota: "Las moscas comunes viven entre 15 y 30 días si el clima es favorable." },
   { p: "El café está hecho a partir de la semilla de una fruta.", r: "VERDADERO", nota: "Los granos de café son las semillas que se extraen de la cereza del cafeto." },
   { p: "Los tiburones son mamíferos marinos.", r: "FALSO", nota: "Son peces cartilaginosos; respiran por branquias y no amamantan a sus crías." },

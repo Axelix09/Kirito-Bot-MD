@@ -16,14 +16,14 @@ const generateTutorialImage = async () => {
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext('2d');
 
-  // Fondo principal con degradado oscuro
+  
   const bgGradient = ctx.createLinearGradient(0, 0, width, height);
   bgGradient.addColorStop(0, '#07080b');
   bgGradient.addColorStop(1, '#0e1118');
   ctx.fillStyle = bgGradient;
   ctx.fillRect(0, 0, width, height);
 
-  // Tarjeta contenedora principal
+  
   const cardX = 30;
   const cardY = 30;
   const cardW = width - 60;
@@ -36,7 +36,7 @@ const generateTutorialImage = async () => {
   ctx.strokeStyle = '#1e2433';
   ctx.stroke();
 
-  // Título de la tarjeta
+  
   ctx.fillStyle = '#ffffff';
   ctx.font = '800 28px sans-serif';
   ctx.fillText('📖 Guía Rápida & Tutorial', cardX + 40, cardY + 55);
@@ -45,7 +45,7 @@ const generateTutorialImage = async () => {
   ctx.font = '600 16px sans-serif';
   ctx.fillText('Aprende a usar el bot y configura tu perfil', cardX + 40, cardY + 80);
 
-  // Sección 1: Ver Menú
+  
   ctx.fillStyle = '#171b26';
   drawRoundedRect(ctx, cardX + 40, cardY + 110, 380, 160, 12);
   ctx.fill();
@@ -59,7 +59,7 @@ const generateTutorialImage = async () => {
   ctx.font = '700 16px monospace';
   ctx.fillText('.menu', cardX + 65, cardY + 210);
 
-  // Sección 2: Configurar Perfil
+  
   ctx.fillStyle = '#171b26';
   drawRoundedRect(ctx, cardX + 440, cardY + 110, 390, 360, 12);
   ctx.fill();
@@ -89,7 +89,7 @@ const generateTutorialImage = async () => {
     startY += 40;
   });
 
-  // Pie de tarjeta / Agradecimiento
+  
   ctx.fillStyle = '#171b26';
   drawRoundedRect(ctx, cardX + 40, cardY + 290, 380, 180, 12);
   ctx.fill();

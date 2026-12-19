@@ -8,7 +8,7 @@ const moduleData = {
                 name: 'moneda',
                 alias: ['convertir', 'divisa', 'currency'],
                 desc: 'Convierte una cantidad de dinero de una divisa a otra.',
-                // CORRECCIÓN: 'm' es el primer parámetro, y el objeto con los datos es el segundo
+                
                 run: async (m, { args, usedPrefix, command, conn }) => {
                     
                     if (!args || args.length < 3) {

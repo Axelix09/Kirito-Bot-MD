@@ -63,7 +63,7 @@ export const groupConfig = {
 
                     await conn.groupParticipantsUpdate(m.chat, users, 'remove')
                     
-                  //  return m.reply(`> ┏━━━〔 sɪsᴛᴇᴍᴀ 〕━━━┓\n> ┃ ✎ ᴀᴄᴄɪᴏɴ: ᴜsᴜᴀʀɪᴏs ᴇʟɪᴍɪɴᴀᴅᴏs\n> ┗━━━━━━━━━━━━━━━━━━┛`)
+                  
                 }
 
                 if (/tagall|todos|all|anuncio/i.test(command)) {

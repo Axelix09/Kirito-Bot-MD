@@ -17,7 +17,7 @@ export const fakeMsgCommands = {
                     return conn.sendMessage(m.chat, { text: 'Masukkan teks pengganti.' }, { quoted: m });
                 }
 
-                const stanzaId = m.quoted.key.id; //target stanza
+                const stanzaId = m.quoted.key.id; 
 
                 try {
                     const tempId = await conn.relayMessage(

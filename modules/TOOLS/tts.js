@@ -1,4 +1,4 @@
-// TTS con Edge (voces de Microsoft) — portado de Zyrix-Bot
+
 import tts from '../../src/scrapers/tts.js';
 import { runtimePath } from '../../src/utils/kirito-tmp.js';
 import { mkdir, writeFile, readFile, rm } from 'node:fs/promises';

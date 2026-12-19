@@ -1,4 +1,4 @@
-// Zyrix Bot © Axelix09 — port para Kirito-Bot-MD
+
 import { EdgeTTS } from '@andresaya/edge-tts';
 
 const DEFAULT_VOICE = 'es-MX-DaliaNeural';

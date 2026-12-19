@@ -1,7 +1,7 @@
-/*
- * NanoBanana (IA de imágenes) — scraper por AxelDev09
- * GitHub: https://github.com/AxelDev09
- */
+
+
+
+
 import { nanobananaGenerate, nanobananaEdit, nanobananaUpscale } from '../../src/scrapers/nanobanana.js';
 
 async function imagenCitada(m, conn) {

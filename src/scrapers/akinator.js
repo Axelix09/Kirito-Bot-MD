@@ -1,7 +1,7 @@
-/*
- * © Created by AxelDev09 🔥
- * Port ESM del scraper de Akinator de DK para Kirito-Bot-MD (desde ZenBot).
- */
+
+
+
+
 
 const RESPUESTAS = {
   yes: 0, no: 1, dontknow: 2, probably: 3, probablynot: 4

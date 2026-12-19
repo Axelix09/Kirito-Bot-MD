@@ -26,7 +26,7 @@ export const antiBotsGroupModule = {
 
                     const option = args[0] ? args[0].toLowerCase() : null;
 
-                    // --- PASO: AGREGAR O QUITAR DE LA LISTA BLANCA (EXCLUSIONES) ---
+                    
                     if (option === 'excluir' || option === 'whitelist' || option === 'permitir') {
                         let targetJid = m.mentionedJid && m.mentionedJid[0] 
                             ? m.mentionedJid[0] 
@@ -52,7 +52,7 @@ export const antiBotsGroupModule = {
                         }
                     }
 
-                    // --- PASO: CONFIRMACIÓN Y ELIMINACIÓN MANUAL ---
+                    
                     if (option === 'si' || option === 'sí' || option === 'confirmar') {
                         const listToDelete = pendingDeletions[chatId];
 
@@ -77,7 +77,7 @@ export const antiBotsGroupModule = {
                         return m.reply(`✅ *Proceso finalizado.* Se expulsaron *${successCount}* de *${listToDelete.length}* cuentas.`);
                     }
 
-                    // --- PASO: ESCANEO MANUAL Y MUESTRA DE LISTA ---
+                    
                     const groupMetadata = await conn.groupMetadata(chatId);
                     const participants = groupMetadata.participants;
 
@@ -116,7 +116,7 @@ export const antiBotsGroupModule = {
         }
     },
 
-    // --- AUTOMATIZACIÓN AL ENTRAR AL GRUPO ---
+    
     onGroupUpdate: async (anu, { conn }) => {
         try {
             if (anu.action === 'add') {
@@ -126,7 +126,7 @@ export const antiBotsGroupModule = {
                 for (const participant of anu.participants) {
                     const num = participant.split('@')[0];
 
-                    // Si el número está en la lista de exclusión, el bot no lo expulsa
+                    
                     if (whitelist.includes(num)) continue;
 
                     if (PREFIJOS_SPAM.some(prefijo => num.startsWith(prefijo))) {

@@ -1,11 +1,11 @@
-/*
- * © Created by AxelDev09 🔥
- * GitHub: https://github.com/AxelDev09
- * Instagram: @axeldev09
- * Deja los créditos we 🗣️
- *
- * Port a ESM para Kirito-Bot-MD
- */
+
+
+
+
+
+
+
+
 
 import axios from 'axios';
 import FormData from 'form-data';
