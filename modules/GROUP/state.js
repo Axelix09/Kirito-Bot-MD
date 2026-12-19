@@ -1,3 +1,4 @@
+import { esProtegido } from '../../src/utils/kirito-group.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -106,9 +107,16 @@ export const actividadCommand = {
                             if (!isAdmin) return global.dfail('admin', m, conn);
                             if (!isBotAdmin) return global.dfail('botAdmin', m, conn);
 
-                            await conn.reply(m.chat, `Procediendo a eliminar a ${fantasmas.length} miembros inactivos...`, m);
+                            const metadata = await conn.groupMetadata(m.chat).catch(() => null);
+                            const expulsables = fantasmas.filter(u => !esProtegido(u.id, metadata?.participants));
 
-                            for (let fantasma of fantasmas) {
+                            if (expulsables.length === 0) {
+                                return conn.reply(m.chat, 'Info: Los inactivos detectados son admins o el creador del bot, no se expulsa a ninguno.', m);
+                            }
+
+                            await conn.reply(m.chat, `Procediendo a eliminar a ${expulsables.length} miembros inactivos...`, m);
+
+                            for (let fantasma of expulsables) {
                                 await conn.groupParticipantsUpdate(m.chat, [fantasma.id], 'remove');
                                 await new Promise(r => setTimeout(r, 1500)); 
                             }

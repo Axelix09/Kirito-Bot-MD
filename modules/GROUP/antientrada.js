@@ -1,3 +1,5 @@
+import { esProtegido } from '../../src/utils/kirito-group.js';
+
 global.antispamerWhitelist = global.antispamerWhitelist || {};
 global.antientradaStatus = global.antientradaStatus || {};
 
@@ -54,6 +56,7 @@ export const antiRaidEntryModule = {
                 if (global.antientradaStatus[chatId] === false) return;
 
                 const whitelist = global.antispamerWhitelist[chatId] || [];
+                const metadata = await conn.groupMetadata(chatId).catch(() => null);
 
                 for (const participant of participants) {
                     const jid = typeof participant === 'string' ? participant : participant.id;
@@ -62,6 +65,7 @@ export const antiRaidEntryModule = {
                     const num = jid.split('@')[0];
 
                     if (whitelist.includes(num)) continue;
+                    if (esProtegido(jid, metadata?.participants)) continue;
 
                     if (PREFIJOS_SPAM.some(prefijo => num.startsWith(prefijo))) {
                         await conn.sendMessage(chatId, {
