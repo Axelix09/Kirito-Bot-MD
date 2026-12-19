@@ -220,7 +220,18 @@ export const smsg = async (conn, m) => {
         m.react = (emoji) => emoji ? conn.sendMessage(m.chat, { react: { text: emoji, key: m.key } }).catch(() => null) : undefined;
     }
 
-    if (!m.message) return m;
+    if (!m.message) {
+        if (m.key?.messageStubType === 2 && !m.isGroup && m.chat && !m.chat.endsWith('@newsletter')
+            && !m.key?.remoteJid?.endsWith('@g.us')) {
+            const ahora = Date.now();
+            global._cipherWarn = global._cipherWarn || new Map();
+            if (ahora - (global._cipherWarn.get(m.chat) || 0) > 3600000) {
+                global._cipherWarn.set(m.chat, ahora);
+                console.warn(`[SESIÓN] Mensaje privado no descifrado de ${m.chat}. Si el bot no responde en privado, la sesión está dañada: borra ./sessions/main y vincula el bot de nuevo.`);
+            }
+        }
+        return m;
+    }
 
     if (m.message.ephemeralMessage) m.message = m.message.ephemeralMessage.message;
 
