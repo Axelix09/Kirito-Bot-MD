@@ -45,6 +45,8 @@ async function descargarMusicaKirito(videoUrl) {
         filePath: data.filePath || null,
         tempDir: data.tempDir || null,
         miniatura: data.miniatura || '',
+        mime: data.mime || 'audio/mpeg',
+        ext: data.ext || 'mp3',
         source: data.source || null
     };
 }
@@ -110,6 +112,8 @@ export const downloadsModule = {
 
                             let audioFile = null;
                             let tempDir = scraperResult.tempDir || null;
+                            let audioMime = scraperResult.mime || 'audio/mpeg';
+                            let audioExt = scraperResult.ext || 'mp3';
                             try {
                                 audioFile = scraperResult.filePath
                                     || (await downloadMediaToFile(scraperResult.downloadURL, AUDIO_MAX_BYTES)).path;
@@ -117,6 +121,8 @@ export const downloadsModule = {
                                 const fb = await youtubeFallbackToFile(videoUrl, true, AUDIO_MAX_BYTES, scraperResult.source);
                                 audioFile = fb.path;
                                 tempDir = fb.tempDir;
+                                audioMime = fb.mime || audioMime;
+                                audioExt = fb.ext || audioExt;
                             }
 
                             const audioTitle = scraperResult.title || videoSearchResult.title;
@@ -136,8 +142,8 @@ export const downloadsModule = {
 
                                 await conn.sendMessage(m.chat, {
                                     document: { url: audioFile },
-                                    mimetype: 'audio/mpeg',
-                                    fileName: `${audioTitle}.mp3`,
+                                    mimetype: audioMime,
+                                    fileName: `${audioTitle}.${audioExt}`,
                                     caption: caption,
                                     jpegThumbnail: processedThumbnail,
                                     contextInfo: { ...global.channelInfo }
@@ -145,7 +151,7 @@ export const downloadsModule = {
                             } else {
                                 await conn.sendMessage(m.chat, {
                                     audio: { url: audioFile },
-                                    mimetype: 'audio/mpeg',
+                                    mimetype: audioMime,
                                     ptt: false,
                                     caption: caption
                                 }, { quoted: m });

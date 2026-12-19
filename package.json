@@ -19,8 +19,6 @@
   "dependencies": {
     "@hapi/boom": "^10.0.1",
     "@napi-rs/canvas": "^1.0.2",
-    "@distube/ytdl-core": "5.2.3",
-    "node-id3": "0.2.9",
     "@postfetch/core": "^0.15.0",
     "@whiskeysockets/baileys": "^7.2.4",
     "@xazepysk/scrapers": "^0.0.1",
