@@ -1,6 +1,6 @@
 /*
  * Scraper principal de descargas para Kirito-Bot-MD, portado del stack de ZenBot para Kirito-Bot-MD.
- * YouTube: solo scrapers — SSYouTube (principal) + DK ytdl (respaldo local con ffmpeg).
+ * YouTube: API de dix (principal) + SSYouTube + DK ytdl (respaldo local con ffmpeg).
  * Redes sociales (facebook/instagram/tiktok): API de dix (principal) + postfetch/xazepysk (respaldo).
  * Spotify: API de dix (principal) + spotify-downloader.net (respaldo).
  */
@@ -206,6 +206,17 @@ const dixSpotifyDl = async (url) => {
     }];
 };
 
+const dixYtdl = async (videoUrl, esAudio) => {
+    const params = esAudio ? { url: videoUrl } : { url: videoUrl, type: 'video' };
+    const json = await dixApi('ytdl', params);
+    if (!json?.success || !json?.data?.downloadURL) throw new Error(json?.message || 'La API de dix no devolvió la descarga de YouTube');
+    return {
+        url: json.data.downloadURL,
+        title: json.data.title || 'Video de YouTube',
+        quality: json.data.type || (esAudio ? 'MP3' : 'video')
+    };
+};
+
 export async function youtubeDownload(query, type = 'video') {
     const esAudio = type === 'audio';
     let videoUrl = String(query || '').trim();
@@ -213,6 +224,22 @@ export async function youtubeDownload(query, type = 'video') {
         const found = (await ytsearch(videoUrl, 1))[0];
         if (!found) throw new Error('No se encontraron resultados en YouTube.');
         videoUrl = found.url;
+    }
+
+    let dixError = null;
+    try {
+        const dix = await dixYtdl(videoUrl, esAudio);
+        return {
+            url: dix.url,
+            title: dix.title,
+            canal: 'YouTube',
+            duracion: null,
+            miniatura: `https://i.ytimg.com/vi/${cleanYoutubeUrl(videoUrl).match(/v=([\w-]{11})|youtu\.be\/([\w-]{11})/)?.[1] || ''}/hqdefault.jpg`,
+            quality: dix.quality,
+            source: 'dix'
+        };
+    } catch (error) {
+        dixError = error;
     }
 
     let ssError = null;
@@ -266,8 +293,8 @@ export async function youtubeDownload(query, type = 'video') {
     }
 
     throw new Error(
-        `No se pudo descargar de YouTube. SSYouTube: ${ssError?.message || ssError} | ` +
-        `ytdl: ${dkError?.message || dkError}`
+        `No se pudo descargar de YouTube. dix: ${dixError?.message || dixError} | ` +
+        `SSYouTube: ${ssError?.message || ssError} | ytdl: ${dkError?.message || dkError}`
     );
 }
 
@@ -276,6 +303,28 @@ export async function youtubeDownload(query, type = 'video') {
 export async function youtubeFallbackToFile(videoUrl, esAudio, maxBytes, excludeSource = null) {
     const url = cleanYoutubeUrl(videoUrl);
     const errores = [];
+
+    if (excludeSource !== 'dix') {
+        try {
+            const dix = await dixYtdl(url, esAudio);
+            const dl = await downloadMediaToFile(dix.url, maxBytes);
+            return { path: dl.path, tempDir: null, title: dix.title, source: 'dix' };
+        } catch (e) {
+            errores.push(`dix: ${e.message || e}`);
+        }
+    }
+
+    if (excludeSource !== 'ssyoutube') {
+        try {
+            const info = await ssyoutubeInfo(url);
+            const dlUrl = esAudio ? info.audioUrl : info.videoUrl;
+            if (!dlUrl) throw new Error('sin enlace');
+            const dl = await downloadMediaToFile(dlUrl, maxBytes);
+            return { path: dl.path, tempDir: null, title: info.title || 'Video de YouTube', source: 'ssyoutube' };
+        } catch (e) {
+            errores.push(`ssyoutube: ${e.message || e}`);
+        }
+    }
 
     if (excludeSource !== 'dk-ytdl') {
         try {
