@@ -391,6 +391,14 @@ global.reload = async function (restatConn) {
                     global.groupCache.set(id, groups[id]);
                 }
             } catch (_) {}
+
+            try {
+                const sesFiles = await fsP.readdir(sessionDir).catch(() => []);
+                const preKeys = sesFiles.filter((f) => f.startsWith('pre-key-')).length;
+                if (global.conn.authState?.creds?.registered && preKeys === 0) {
+                    log.fail('[SESIÓN] La sesión no tiene pre-keys: los chats privados nuevos no se descifrarán. Borra ./sessions/main y vincula el bot de nuevo.');
+                }
+            } catch (_) {}
         }
     });
 
