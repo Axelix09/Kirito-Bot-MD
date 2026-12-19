@@ -1,4 +1,5 @@
 import { jidNormalizedUser } from '@whiskeysockets/baileys';
+import { esProtegido } from '../../src/utils/kirito-group.js';
 
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -14,10 +15,7 @@ export const antiBotsCommand = {
                 const groupMetadata = await conn.groupMetadata(m.chat).catch(() => null);
                 if (!groupMetadata) return false;
 
-                const participant = groupMetadata.participants.find(p => p.id === m.sender);
-                const isAdmin = participant?.admin === 'admin' || participant?.admin === 'superadmin';
-
-                if (isAdmin) return false;
+                if (esProtegido(m.sender, groupMetadata.participants)) return false;
 
                 const msg = m.message?.interactiveMessage || m.msg;
                 const hasButtons = !!(

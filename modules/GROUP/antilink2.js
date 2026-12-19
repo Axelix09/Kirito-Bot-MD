@@ -1,4 +1,5 @@
 import { jidNormalizedUser } from '@whiskeysockets/baileys';
+import { esOwnerBot } from '../../src/utils/kirito-group.js';
 
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -9,7 +10,7 @@ export const antiLink2Command = {
             name: 'antilink2_xxx_only',
             alias: [],
             async before(m, { conn, isAdmin, isBotAdmin, isOwner, chat }) {
-                if (!m.isGroup || !chat?.antiLink2 || isAdmin || m.fromMe) return false;
+                if (!m.isGroup || !chat?.antiLink2 || isAdmin || isOwner || esOwnerBot(m.sender) || m.fromMe) return false;
 
                 const currentMessageText = m.msg?.text || m.msg?.caption || m.text || '';
 

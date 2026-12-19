@@ -1,3 +1,4 @@
+import { esProtegido } from '../../src/utils/kirito-group.js';
 import fetch from 'node-fetch'
 import { getRealJid } from '../../core/identifier.js' 
 
@@ -55,7 +56,11 @@ export const groupConfig = {
                 if (/elimina|kick|ban|echar|sacar/i.test(command)) {
                     let users = m.mentionedJid.concat(m.quoted ? [m.quoted.sender] : []).filter(u => u !== conn.user.jid)
                     if (users.length === 0) return m.reply('> ✎ ɪɴғᴏ: ᴇᴛɪǫᴜᴇᴛᴀ ᴀ ᴀʟɢᴜɪᴇɴ.')
-                    
+
+                    const metadataKick = await conn.groupMetadata(m.chat).catch(() => null)
+                    users = users.filter(u => !esProtegido(u, metadataKick?.participants))
+                    if (users.length === 0) return m.reply('> ✎ ɪɴғᴏ: ɴᴏ ᴘᴜᴇᴅᴏ ᴇʟɪᴍɪɴᴀʀ ᴀ ᴀᴅᴍɪɴɪsᴛʀᴀᴅᴏʀᴇs ɴɪ ᴀʟ ᴄʀᴇᴀᴅᴏʀ ᴅᴇʟ ʙᴏᴛ.')
+
                     await conn.groupParticipantsUpdate(m.chat, users, 'remove')
                     
                   //  return m.reply(`> ┏━━━〔 sɪsᴛᴇᴍᴀ 〕━━━┓\n> ┃ ✎ ᴀᴄᴄɪᴏɴ: ᴜsᴜᴀʀɪᴏs ᴇʟɪᴍɪɴᴀᴅᴏs\n> ┗━━━━━━━━━━━━━━━━━━┛`)

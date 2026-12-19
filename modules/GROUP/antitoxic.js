@@ -1,4 +1,5 @@
 import { jidNormalizedUser } from '@whiskeysockets/baileys';
+import { esProtegido } from '../../src/utils/kirito-group.js';
 
 export const antitoxicModule = {
     commands: {
@@ -10,10 +11,7 @@ export const antitoxicModule = {
                 const groupMetadata = await conn.groupMetadata(m.chat).catch(() => null);
                 if (!groupMetadata) return false;
 
-                const participant = groupMetadata.participants.find(p => p.id === m.sender);
-                const isAdmin = participant?.admin === 'admin' || participant?.admin === 'superadmin';
-
-                if (isAdmin) return false;
+                if (esProtegido(m.sender, groupMetadata.participants)) return false;
 
                 const rawText = [
                     m.text || '',

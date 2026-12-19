@@ -1,3 +1,5 @@
+import { esProtegido } from '../../src/utils/kirito-group.js';
+
 export const warnModule = {
     category: 'group',
     commands: {
@@ -21,6 +23,11 @@ export const warnModule = {
 
                 if (!who) {
                     return m.reply('Uso incorrecto.\nMenciona a un usuario, responde a su mensaje o escribe su número.\nEjemplo: .warn @usuario [razón]');
+                }
+
+                const groupMetadata = await conn.groupMetadata(m.chat).catch(() => null);
+                if (esProtegido(who, groupMetadata?.participants)) {
+                    return m.reply('⚠️ No se puede advertir ni expulsar a administradores ni al creador del bot.');
                 }
 
                 const reason = args.slice(1).join(' ').trim() || 'Sin razón especificada';

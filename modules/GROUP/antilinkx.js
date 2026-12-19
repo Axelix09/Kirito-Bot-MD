@@ -1,3 +1,5 @@
+import { esProtegido } from '../../src/utils/kirito-group.js';
+
 export const antilinkModule = {
     category: 'group',
     commands: {
@@ -40,6 +42,10 @@ export const antilinkModule = {
         if (!m.isGroup || m.fromMe) return;
 
         if (!global.db?.data?.chats?.[m.chat]?.antiLink) return;
+
+        const groupMetadata = await conn.groupMetadata(m.chat).catch(() => null);
+        if (!groupMetadata) return;
+        if (esProtegido(m.sender, groupMetadata.participants)) return;
 
         const rawText = m.text || m.body || m.caption || m.message?.conversation || m.message?.extendedTextMessage?.text || '';
         if (!rawText) return;

@@ -1,3 +1,4 @@
+import { esOwnerBot } from '../../src/utils/kirito-group.js';
 global.antispamerWhitelist = global.antispamerWhitelist || {};
 const pendingDeletions = {};
 const PREFIJOS_SPAM = ['1829', '1809', '1849'];
@@ -85,7 +86,7 @@ export const antiBotsGroupModule = {
                         const isAdminUser = p.admin === 'admin' || p.admin === 'superadmin';
                         const isWhitelisted = global.antispamerWhitelist[chatId].includes(num);
 
-                        return !isAdminUser && !isWhitelisted && PREFIJOS_SPAM.some(prefijo => num.startsWith(prefijo));
+                        return !isAdminUser && !isWhitelisted && !esOwnerBot(p.id) && PREFIJOS_SPAM.some(prefijo => num.startsWith(prefijo));
                     });
 
                     if (detected.length === 0) {
