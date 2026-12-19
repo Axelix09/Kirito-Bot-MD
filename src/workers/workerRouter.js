@@ -5,6 +5,7 @@ import { readFile, writeFile, unlink } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { randomBytes } from 'crypto';
+import { ffmpegBin } from '../utils/ffmpeg.js';
 
 const num = (v, d) => {
     const n = Number(v);
@@ -183,9 +184,10 @@ function ffArgs(src, out, p, kind, key, premul) {
     return args;
 }
 
-function runFfmpeg(args) {
+async function runFfmpeg(args) {
+    const bin = await ffmpegBin();
     return new Promise((resolve, reject) => {
-        const proc = spawn('ffmpeg', args, { stdio: ['ignore', 'ignore', 'pipe'] });
+        const proc = spawn(bin, args, { stdio: ['ignore', 'ignore', 'pipe'] });
         activeProc = proc;
         let errText = '';
         let timedOut = false;

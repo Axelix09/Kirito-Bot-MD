@@ -1,13 +1,11 @@
 
 
 import axios from 'axios';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { readFile, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { runFfmpeg } from '../../utils/ffmpeg.js';
 
-const execFileAsync = promisify(execFile);
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 const IMG_HEADERS = {
@@ -371,7 +369,7 @@ export async function convertHlsToMp4(hlsUrl) {
   }
   const tmpFile = join(tmpdir(), `pinterest_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.mp4`);
   try {
-    await execFileAsync('ffmpeg', [
+    await runFfmpeg([
       '-v', 'quiet',
       '-user_agent', UA,
       '-headers', 'Referer: https://www.pinterest.com/\r\n',

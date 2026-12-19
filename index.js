@@ -476,3 +476,8 @@ global.reloadModules = async function (check) {
 
 await global.reloadModules();
 initSerbotBridge(global.conn);
+
+import('./src/utils/ffmpeg.js').then(async ({ verificarFFmpeg }) => {
+    const ok = await verificarFFmpeg();
+    if (ok) console.log('[FFMPEG] ffmpeg disponible');
+}).catch(() => {});
