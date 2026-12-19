@@ -1,6 +1,4 @@
-import fetch from 'node-fetch';
-
-const UA = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
+import { aiChat } from '../../src/utils/local-api.js';
 
 function formatToWhatsApp(text) {
     if (!text) return '';
@@ -20,49 +18,26 @@ export const chatgptCommand = {
                 const prompt = text || (m.quoted ? m.quoted.text : '');
 
                 if (!prompt?.trim()) {
-                    return await conn.sendMessage(m.chat, { 
-                        text: `> ⌗ Hola, ¿En qué puedo ayudarte hoy?\n\n*Uso:* ${usedPrefix + command} <tu pregunta>` 
+                    return await conn.sendMessage(m.chat, {
+                        text: `> ⌗ Hola, ¿En qué puedo ayudarte hoy?\n\n*Uso:* ${usedPrefix + command} <tu pregunta>`
                     }, { quoted: m });
                 }
 
                 await m.react('⏳');
 
                 try {
-                    const payload = {
-                        prompt: prompt,
-                        userId: m.sender,
-                        chatId: m.chat
-                    };
-
-                    const response = await fetch("https://dixhub.one/v1/gemini", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "x-api-key": apikey || 'dix_free',
-                            "User-Agent": UA
-                        },
-                        body: JSON.stringify(payload)
+                    const respuestaRaw = await aiChat(prompt, {
+                        system: 'Eres un asistente útil que responde en español de forma clara y concisa.'
                     });
 
-                    const json = await response.json();
-
-                    let respuestaRaw = null;
-                    if (json?.data?.response) {
-                        respuestaRaw = json.data.response;
-                    } else if (json?.message) {
-                        throw new Error(json.message);
-                    } else {
-                        throw new Error("Respuesta inválida de la API");
-                    }
-
                     const mensajeFormateado = formatToWhatsApp(respuestaRaw);
-                    const thumbnail = 'https://cdn.dixhub.one/me/540c616d-4648-4f54-99ab-10fe38e54b1b.png';
+                    const thumbnail = typeof img === 'function' ? img(conn) : null;
                     const channelInfo = global.channelInfo || {};
 
                     await m.react('✅');
 
                     await conn.sendPreviewMessage(m.chat, mensajeFormateado, {
-                        type: 3, 
+                        type: 3,
                         ratio: 'landscape',
                         url: global.surl ? global.surl(conn) : 'https://whatsapp.com',
                         thumbnail: thumbnail,
@@ -78,8 +53,8 @@ export const chatgptCommand = {
 
                 } catch (e) {
                     await m.react('❌');
-                    await conn.sendMessage(m.chat, { 
-                        text: `> ⚔ ERROR: No se pudo procesar la solicitud en este momento.\n\n${e.message}` 
+                    await conn.sendMessage(m.chat, {
+                        text: `> ⚔ ERROR: No se pudo procesar la solicitud en este momento.\n\n${e.message}`
                     }, { quoted: m });
                 }
             }

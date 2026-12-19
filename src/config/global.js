@@ -10,17 +10,6 @@ import { jidNormalizedUser } from '@whiskeysockets/baileys';
 
 Object.assign(global, { cheerio, fs, fetch, axios, moment });
 
-const readApiKey = () => {
-    try {
-        const file = path.resolve(process.cwd(), 'sessions', 'apikey.json');
-        const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-        return String(data?.apikey || '').trim();
-    } catch {
-        return '';
-    }
-};
-
-global.apikey = readApiKey() || 'dix_free';
 global.ch = '120363429339168954@newsletter';
 global.rmr = String.fromCharCode(8206).repeat(850);
 

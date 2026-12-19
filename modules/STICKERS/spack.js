@@ -4,6 +4,7 @@ import { writeFile, unlink } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import * as pix from 'pixcore';
+import { stickerlySearch, stickerlyPack } from '../../src/utils/local-api.js';
 
 function hkdf(key, length, info = '') {
     const h = crypto.createHmac('sha256', Buffer.alloc(32)).update(key).digest();
@@ -174,18 +175,22 @@ export const stickerPackCommand = {
 
                     if (targetUrl.startsWith('https://sticker.ly/s/')) {
                         fromUrl = true;
-                        const { data: dlRes } = await axios.get(`https://dixhub.one/v1/stickerly?url=${encodeURIComponent(targetUrl)}&apikey=${global.apikey}`);
-                        if (!dlRes.success || !dlRes.data?.stickers) return m.reply('Error al descargar el paquete.');
-                        packData = dlRes.data;
+                        packData = await stickerlyPack(targetUrl);
                     } else {
-                        const { data: searchRes } = await axios.get(`https://dixhub.one/v1/stickerly?q=${encodeURIComponent(text)}&apikey=${global.apikey}`);
-                        if (!searchRes.success || !searchRes.data?.packs?.length) return m.reply('Sin resultados.');
-                        const pack = searchRes.data.packs[0];
-
-                        const { data: dlRes } = await axios.get(`https://dixhub.one/v1/stickerly?url=${encodeURIComponent(pack.url)}&apikey=${global.apikey}`);
-                        if (!dlRes.success || !dlRes.data?.stickers) return m.reply('Error al descargar.');
-                        packData = dlRes.data;
+                        const packs = await stickerlySearch(text.trim());
+                        if (!packs?.length) return m.reply('Sin resultados.');
+                        const pack = packs[0];
+                        packData = await stickerlyPack(pack.shareUrl);
                     }
+
+                    packData = {
+                        packInfo: {
+                            name: packData.name || 'Paquete',
+                            author: { name: packData.author || '' }
+                        },
+                        stickers: packData.stickers || []
+                    };
+                    if (!packData.stickers.length) return m.reply('Error al descargar el paquete.');
 
                     const stickersToProcess = fromUrl ? packData.stickers : packData.stickers.slice(0, 5);
 

@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { aiImageUrls } from '../../src/utils/local-api.js';
 
 async function sendAlbum(conn, jid, urls, options = {}) {
     const album = conn.generateWAMessageFromContent(jid, {
@@ -39,30 +39,15 @@ export const aimgCommand = {
             col: 15,
             run: async (m, { conn, text, usedPrefix, command }) => {
                 if (!text) {
-                    return conn.sendMessage(m.chat, { 
-                        text: `[ ✰ ] Escribe tu *prompt* para generar imágenes.\n\n*Ejemplo:*\n> ${usedPrefix + command} Gatos cyberpunk` 
+                    return conn.sendMessage(m.chat, {
+                        text: `[ ✰ ] Escribe tu *prompt* para generar imágenes.\n\n*Ejemplo:*\n> ${usedPrefix + command} Gatos cyberpunk`
                     }, { quoted: m });
                 }
 
                 await m.react('⏳');
 
                 try {
-                   
-                    const apiKeyHeader = typeof apikey !== 'undefined' ? apikey : '';
-
-                    const { data: res } = await axios.get('https://dixhub.one/v1/aimg', {
-                        params: { q: text.trim() },
-                        headers: {
-                            'x-api-key': apiKeyHeader,
-                            'Accept': 'application/json'
-                        }
-                    });
-
-                    if (!res || !res.success || !res.data || !res.data.results || res.data.results.length === 0) {
-                        throw new Error('No se obtuvieron resultados de la API de imágenes.');
-                    }
-
-                    const imageUrls = res.data.results;
+                    const imageUrls = aiImageUrls(text.trim(), 4);
 
                     await sendAlbum(conn, m.chat, imageUrls, {
                         quoted: m,

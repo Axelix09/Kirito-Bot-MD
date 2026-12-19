@@ -83,7 +83,7 @@ export const metricsModule = {
                     txt += `╰─────────────\n\n`;
                 }
 
-                const thumb = typeof global.img === 'function' ? global.img(conn) : (typeof img === 'function' ? img(conn) : 'https://dixhub.one');
+                const thumb = typeof global.img === 'function' ? global.img(conn) : (typeof img === 'function' ? img(conn) : 'https://whatsapp.com');
                 const caption = txt.trim();
 
                 try {

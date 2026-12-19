@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { aiChat } from '../../src/utils/local-api.js';
 
 const userSessions = new Map();
 
@@ -25,43 +25,24 @@ export const deepAiModule = {
         await m.react('⏳');
 
         try {
-          let session = userSessions.get(userId) || {};
+          const history = userSessions.get(userId) || [];
+          const contexto = history.length
+            ? `[Conversación anterior]\n${history.map(h => `${h.role === 'user' ? 'Usuario' : 'IA'}: ${h.content}`).join('\n')}\n\n`
+            : '';
 
-          const payload = {
-            text: text.trim(),
-            ...(session.conversation_id && { conversation_id: session.conversation_id }),
-            ...(session.auth_token && { auth_token: session.auth_token }),
-            ...(session.session_cookie && { session_cookie: session.session_cookie }),
-            ...(session.client_session_id && { client_session_id: session.client_session_id })
-          };
-
-          const { data: res } = await axios.get(`https://dixhub.one/v1/deepai`, {
-            params: payload,
-            headers: {
-              'x-api-key': apikey,
-              'Accept': 'application/json'
-            }
+          const respuestaTexto = await aiChat(`${contexto}Usuario: ${text.trim()}`, {
+            system: 'Eres un asistente útil que responde en español.'
           });
 
-          if (!res || !res.success) {
-            throw new Error(res?.data?.response || 'Error al comunicarse con la API de DeepAI.');
-          }
+          userSessions.set(userId, [...history.slice(-8), { role: 'user', content: text.trim() }, { role: 'assistant', content: respuestaTexto }]);
 
-          userSessions.set(userId, {
-            conversation_id: res.conversation_id || session.conversation_id,
-            auth_token: res.auth_token || session.auth_token,
-            session_cookie: res.session_cookie || session.session_cookie,
-            client_session_id: res.client_session_id || session.client_session_id
-          });
-
-          const respuestaTexto = res.data?.response || res.reply || '_Sin respuesta._';
           const channelInfo = global.channelInfo || {};
 
           await conn.sendPreviewMessage(m.chat, respuestaTexto, {
             type: 3,
             ratio: 'landscape',
             url: global.surl ? global.surl(conn) : 'https://whatsapp.com',
-            thumbnail: 'https://cdn.dixhub.one/me/vbo0_20260827-c91x-hwl3-7f8f.jpg',
+            thumbnail: typeof img === 'function' ? img(conn) : null,
             title: 'DEEPAI',
             body: 'CATEGORÍA: Inteligencia Artificial',
             quoted: m,

@@ -1,6 +1,5 @@
-import fetch from "node-fetch";
-import { FormData, Blob } from "formdata-node";
 import { fileTypeFromBuffer } from "file-type";
+import { uploadFile } from "../../src/utils/local-api.js";
 
 export const tmpUploadCommand = {
     category: 'tools',
@@ -8,7 +7,7 @@ export const tmpUploadCommand = {
         tmp: {
             name: 'tmp',
             alias: ['temporal', 'tmptime'],
-            run: async (m, { conn, command, args }) => {
+            run: async (m, { conn, command }) => {
                 let targets = [];
 
                 let q = m.quoted ? m.quoted : m;
@@ -33,7 +32,6 @@ export const tmpUploadCommand = {
 
                 if (!targets || targets.length === 0) {
                     let mime = (q.msg || q).mimetype || '';
-                    
                     if (mime || (q.msg || q).fileSha256 || q.download) {
                         targets = [q];
                     }
@@ -46,9 +44,6 @@ export const tmpUploadCommand = {
                 await m.react('🕒');
 
                 try {
-                    let ttl = args[0] ? parseInt(args[0]) : 86400; 
-                    if (isNaN(ttl)) ttl = 86400;
-
                     let uploadedFiles = [];
 
                     for (const item of targets) {
@@ -60,55 +55,25 @@ export const tmpUploadCommand = {
                             const type = await fileTypeFromBuffer(buffer);
                             const fileName = `tmp_${Date.now()}_${Math.floor(Math.random() * 1000)}.${type?.ext || 'bin'}`;
 
-                            const formData = new FormData();
-                            const blob = new Blob([buffer], { type: mime || type?.mime || 'application/octet-stream' });
-                            formData.append('file', blob, fileName);
-
-                            const apiUrl = `https://cdn.dixhub.one/upload/tmp?ttl=${ttl}`;
-
-                            const response = await fetch(apiUrl, {
-                                method: 'POST',
-                                body: formData,
-                                headers: { 'User-Agent': 'Drive-Client-Temp' }
-                            });
-
-                            const responseText = await response.text();
-                            let json;
-
-                            try {
-                                json = JSON.parse(responseText);
-                            } catch (e) {
-                                continue;
-                            }
-
-                            if (json.status && json.data) {
-                                uploadedFiles.push(json.data);
-                            }
+                            const uploaded = await uploadFile(buffer, fileName, mime || type?.mime || 'application/octet-stream');
+                            uploadedFiles.push(uploaded);
                         } catch (err) {
                             continue;
                         }
                     }
 
                     if (uploadedFiles.length > 0) {
-                        let txt = `*── 「 KIRITO CDN TEMPORAL 」 ──*\n\n`;
+                        let txt = `*── 「 ARCHIVOS TEMPORALES 」 ──*\n\n`;
 
-                        if (uploadedFiles.length === 1) {
-                            let result = uploadedFiles[0];
-                            let expDate = new Date(result.expires * 1000).toLocaleString('es-HN');
-                            txt += `▢ *ID:* ${result.public_id}\n`;
-                            txt += `▢ *EXPIRA:* ${expDate}\n`;
-                            txt += `▢ *URL:* ${result.url}\n\n`;
-                        } else {
-                            let expDate = new Date(uploadedFiles[0].expires * 1000).toLocaleString('es-HN');
-                            txt += `*Archivos temporales subidos (${uploadedFiles.length}):*\n`;
-                            txt += `▢ *EXPIRA:* ${expDate}\n\n`;
-                            uploadedFiles.forEach((file, index) => {
+                        uploadedFiles.forEach((file, index) => {
+                            if (uploadedFiles.length === 1) {
+                                txt += `▢ *URL:* ${file.url}\n\n`;
+                            } else {
                                 txt += `*${index + 1}.* ${file.url}\n`;
-                            });
-                            txt += `\n`;
-                        }
+                            }
+                        });
 
-                        txt += `> *Este archivo se eliminará automáticamente.*`;
+                        txt += `> *El enlace expira automáticamente.*`;
 
                         await conn.sendMessage(m.chat, { text: txt }, { quoted: m });
                         await m.react('✅');

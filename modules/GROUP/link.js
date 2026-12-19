@@ -1,5 +1,4 @@
-import axios from 'axios';
-import fetch from 'node-fetch';
+import { shortenUrl } from '../../src/utils/local-api.js';
 
 const getBotName = (conn) => (typeof name === 'function' ? name(conn) : (conn?.user?.name || 'Bot'));
 const getBotImg = (conn) => (typeof img === 'function' ? img(conn) : null);
@@ -21,13 +20,7 @@ export const linkCommand = {
 
                     let shortLink;
                     try {
-                        const { data } = await axios.post('https://dixhub.one/v1/short?', {
-                            url: mainLink
-                        }, {
-                            headers: { 'Content-Type': 'application/json' }
-                        });
-
-                        shortLink = data.status ? data.url : 'No disponible';
+                        shortLink = await shortenUrl(mainLink);
                     } catch (error) {
                         console.error('Error al acortar:', error);
                         shortLink = 'Error en el servicio';

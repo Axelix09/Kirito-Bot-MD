@@ -1,5 +1,4 @@
 import { spotifyDl, spotifySearchText } from '../../src/scrapers/kirito.js';
-import { isLimitError } from '../../src/utils/kiritoLimit.js';
 
 export const spotifyDownloadModule = {
     category: 'descargas',
@@ -11,8 +10,6 @@ export const spotifyDownloadModule = {
                 if (!text) return m.reply(`> ✎ USO: ${usedPrefix + command} <nombre de la canción o URL>`);
 
                 await m.react('🕓');
-
-                const SEARCH_URL = 'https://dixhub.one/v1/s/spotify';
 
                 try {
                     const isUrl = text.match(/^(https?:\/\/)?(www\.)?(open\.spotify\.com|spotify\.link)\/.+$/gi);
@@ -29,23 +26,6 @@ export const spotifyDownloadModule = {
                             result = resultados[0] || null;
                         } catch (searchErr) {
                             result = null;
-                        }
-
-                        if (!result) {
-                            const searchRes = await fetch(`${SEARCH_URL}?q=${encodeURIComponent(text)}&limit=1&apikey=${apikey}`);
-                            const searchData = await searchRes.json();
-                            if (searchData?.success && searchData?.data?.results?.length) {
-                                const r = searchData.data.results[0];
-                                result = {
-                                    title: r.title,
-                                    artist: r.artist,
-                                    album: r.album,
-                                    duration: r.duration,
-                                    year: r.year || 'Desconocido',
-                                    image: r.image,
-                                    link: r.link
-                                };
-                            }
                         }
 
                         if (!result?.link) {
@@ -91,7 +71,6 @@ export const spotifyDownloadModule = {
 
                 } catch (e) {
                     await m.react('✖️');
-                    if (isLimitError(e)) return m.reply('> ⚔ El servicio de búsqueda alcanzó su límite temporal. Intenta de nuevo más tarde.');
                     m.reply(`> ⚔ Lo siento no se pudo descargar el archivo`);
                 }
             }

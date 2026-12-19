@@ -66,7 +66,7 @@ export const profile = {
                         description: baseDatos.description || ''
                     }
 
-                    let fotoPerfil = 'https://cdn.dixhub.one/me/6e60ca0c-c1e8-46d2-ad62-6ea4c3af6e07.jpg'
+                    let fotoPerfil = null
                     try {
                         const urlOficial = await conn.profile(quien, 'image')
                         if (urlOficial) {
@@ -81,7 +81,7 @@ export const profile = {
                             }
                         }
                     } catch (e) {
-                        fotoPerfil = 'https://cdn.dixhub.one/me/6e60ca0c-c1e8-46d2-ad62-6ea4c3af6e07.jpg'
+                        fotoPerfil = null
                     }
 
                     let numeroTelefonoLimpio = null
@@ -199,7 +199,6 @@ export const profile = {
                         url: global.surl ? global.surl(conn) : 'https://whatsapp.com',
                         thumbnail: fotoPerfil,
                         title: `\t\t\t\t\t\t웃 PERFIL DE USUARIO 𖤍`,
-                        //body: name(conn),
                         quoted: m,
                         mentions: mencionesLimpias,
                         contextInfo: {

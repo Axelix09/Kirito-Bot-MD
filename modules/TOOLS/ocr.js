@@ -1,10 +1,4 @@
-import { readFileSync } from 'fs';
-import { join } from 'path';
-import fetch from 'node-fetch';
-import FormData from 'form-data';
-
-const pkgPath = join(process.cwd(), 'package.json');
-let pkg = JSON.parse(readFileSync(pkgPath, 'utf-8'));
+import { ocrImage } from '../../src/utils/local-api.js';
 
 export const ocrCommand = {
     category: 'tools',
@@ -42,44 +36,7 @@ export const ocrCommand = {
                         );
                     }
 
-                    const form = new FormData();
-                    form.append('file', mediaBuffer, {
-                        filename: 'upload.jpg',
-                        contentType: mime
-                    });
-
-                    const cdnResponse = await fetch('https://cdn.dixhub.one/upload/tmp?ttl=60', {
-                        method: 'POST',
-                        body: form,
-                        headers: form.getHeaders()
-                    });
-
-                    const cdnData = await cdnResponse.json();
-
-                    if (!cdnData || !cdnData.status || !cdnData.data || !cdnData.data.url) {
-                        return await conn.sendMessage(
-                            m.chat,
-                            { text: '❌ Error al subir la imagen temporal al CDN.' },
-                            { quoted: m }
-                        );
-                    }
-
-                    const tempImageUrl = cdnData.data.url;
-                    
-                    const ocrApiUrl = `https://dixhub.one/v1/ocr?url=${encodeURIComponent(tempImageUrl)}&apikey=${apikey}`;
-
-                    const ocrResponse = await fetch(ocrApiUrl);
-                    const ocrResult = await ocrResponse.json();
-
-                    if (!ocrResult || !ocrResult.success || !ocrResult.data || !ocrResult.data.text) {
-                        return await conn.sendMessage(
-                            m.chat,
-                            { text: '❌ No se logró detectar texto en la imagen proporcionada.' },
-                            { quoted: m }
-                        );
-                    }
-
-                    const extractedText = ocrResult.data.text.trim();
+                    const extractedText = (await ocrImage(mediaBuffer, mime || 'image/jpeg')).trim();
                     const responseMessage = `📄 *TEXTO DETECTADO (OCR)*\n\n${extractedText}`;
 
                     await conn.sendMessage(m.chat, { text: responseMessage }, { quoted: m });

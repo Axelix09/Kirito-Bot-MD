@@ -1,4 +1,4 @@
-import { dispatchMediaTask } from '../../src/workers/workerPool.js';
+import { searchImages } from '../../src/utils/local-api.js';
 
 export const googleImage = {
     category: 'search',
@@ -12,40 +12,23 @@ export const googleImage = {
                 try {
                     await m.react('🕒');
 
-                    const { json } = await dispatchMediaTask({
-                        type: 'fetch_json',
-                        method: 'GET',
-                        url: `https://dixhub.one/v1/gooimagen?q=${encodeURIComponent(text)}&apikey=${apikey}`,
-                        headers: { 'Accept': 'application/json' }
-                    });
+                    const results = await searchImages(text, 8);
+                    const validResults = results.filter(r => r?.url).slice(0, 4);
 
-                    const results = json?.data?.results || [];
-
-                    if (!json?.success || json?.code !== 200 || !results.length) {
+                    if (!validResults.length) {
                         await m.react('❌');
                         return conn.reply(m.chat, `> ⍰ No se encontraron resultados para: *${text}*`, m);
                     }
 
-                    const validUrls = results
-                        .map(r => r?.url)
-                        .filter(Boolean)
-                        .slice(0, 4);
+                    const item = validResults[0];
 
-                    if (!validUrls.length) {
-                        await m.react('❌');
-                        return conn.reply(m.chat, `> ⍰ No se encontraron URLs válidas para la búsqueda.`, m);
-                    }
-
-                    const item = results[0];
-
-                    const caption = `\t\t\t *GOOGLE IMAGES SEARCH*\n\n` +
+                    const caption = `\t\t\t *BÚSQUEDA DE IMÁGENES*\n\n` +
                         `▢ *BÚSQUEDA:* ${text}\n` +
                         `▢ *TÍTULO:* ${item.title || 'Sin título'}\n` +
-                        `▢ *DIMENSIONES:* ${item.width || 'N/A'}x${item.height || 'N/A'}\n` +
-                        `▢ *TOTAL ENCONTRADOS:* ${json.data.total || results.length}\n` +
-                        `▢ *MOSTRANDO:* ${validUrls.length}\n\n`;
+                        `▢ *TOTAL ENCONTRADOS:* ${results.length}\n` +
+                        `▢ *MOSTRANDO:* ${validResults.length}\n\n`;
 
-                    await sendAlbum(conn, m.chat, validUrls, { caption, quoted: m });
+                    await sendAlbum(conn, m.chat, validResults.map(r => r.url), { caption, quoted: m });
                     await m.react('✅');
 
                 } catch (error) {

@@ -1,6 +1,6 @@
 import fetch from "node-fetch";
-import { FormData, Blob } from "formdata-node";
 import { fileTypeFromBuffer } from "file-type";
+import { uploadFile } from "../../src/utils/local-api.js";
 
 const FILTER_MAP = {
     blue: "https://api.some-random-api.com/canvas/filter/blue?avatar=",
@@ -69,23 +69,8 @@ export const imageFilterCommand = {
                     const type = await fileTypeFromBuffer(buffer);
                     const fileName = `img_${Date.now()}.${type?.ext || 'jpg'}`;
 
-                    const formData = new FormData();
-                    const blob = new Blob([buffer], { type: mime });
-                    formData.append('file', blob, fileName);
-
-                    const uploadRes = await fetch('https://cdn.dixhub.one/upload/tmp?ttl=60', {
-                        method: 'POST',
-                        body: formData,
-                        headers: { 'User-Agent': 'Drive-Client-Temp' }
-                    });
-
-                    const uploadJson = await uploadRes.json();
-                    if (!uploadJson.status || !uploadJson.data || !uploadJson.data.url) {
-                        await m.react('❌');
-                        return m.reply("> ⚔ Error al subir la imagen al CDN temporal.");
-                    }
-
-                    const tempImageUrl = uploadJson.data.url;
+                    const uploaded = await uploadFile(buffer, fileName, mime || 'image/jpeg');
+                    const tempImageUrl = uploaded.url;
                     const apiFilterUrl = `${FILTER_MAP[selectedFilter]}${encodeURIComponent(tempImageUrl)}`;
 
                     const filterRes = await fetch(apiFilterUrl);

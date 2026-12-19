@@ -4,8 +4,8 @@ const ALGORITHM = 'aes-256-gcm';
 const SALT_ROUNDS = 10000;
 
 const generateAdvancedKey = (customKey) => {
-  const baseKey = customKey || 'dixhub.one-neural-secure-core-2026';
-  return crypto.pbkdf2Sync(baseKey, 'dixhub.one-ai-salt-vector', SALT_ROUNDS, 32, 'sha512');
+  const baseKey = customKey || 'kirito-neural-secure-core-2026';
+  return crypto.pbkdf2Sync(baseKey, 'kirito-ai-salt-vector', SALT_ROUNDS, 32, 'sha512');
 };
 
 const aiEncrypt = (text, userKey) => {

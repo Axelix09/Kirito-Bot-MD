@@ -1,4 +1,4 @@
-import { dispatchMediaTask } from '../../src/workers/workerPool.js';
+import { pinimg } from '../../src/scrapers/zen/pinterest.js';
 
 export const pinterest = {
     category: 'search',
@@ -12,35 +12,19 @@ export const pinterest = {
                 try {
                     await m.react('🕒');
 
-                    const { json } = await dispatchMediaTask({
-                        type: 'fetch_json',
-                        method: 'GET',
-                        url: `https://dixhub.one/v1/pinterest?q=${encodeURIComponent(text)}&apikey=${apikey}`,
-                        headers: { 'Accept': 'application/json' }
-                    });
+                    const results = await pinimg(text, 8);
+                    const limitedResults = results.slice(0, 4);
+                    const imageUrls = limitedResults.map(r => r?.url).filter(Boolean);
 
-                    const results = json?.data?.results || [];
-
-                    if (!json?.success || json?.code !== 200 || !results.length) {
+                    if (!imageUrls.length) {
                         await m.react('❌');
                         return conn.reply(m.chat, `> ⍰ No se encontraron resultados para: *${text}*`, m);
                     }
 
-                    const limitedResults = results.slice(0, 4);
                     const item = limitedResults[0];
-                    const imageUrls = limitedResults
-                        .map(r => r?.url)
-                        .filter(Boolean);
-
-                    if (!imageUrls.length) {
-                        await m.react('❌');
-                        return conn.reply(m.chat, `> ⍰ Los resultados no contienen imágenes válidas.`, m);
-                    }
 
                     const caption = `\t\t\t *PINTEREST SEARCH*\n\n` +
                         `▢ *BÚSQUEDA:* ${text}\n` +
-                        `▢ *ID:* ${item.id}\n` +
-                        `▢ *ENLACE:* ${item.link}\n` +
                         `▢ *DIMENSIONES:* ${item.width || 'N/A'}x${item.height || 'N/A'}\n` +
                         `▢ *CANTIDAD:* ${imageUrls.length}\n\n`;
 

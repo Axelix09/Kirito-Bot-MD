@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { ytsearch } from '../../src/scrapers/kirito.js';
 
 export const ytSearchCommand = {
     category: 'search',
@@ -12,22 +12,19 @@ export const ytSearchCommand = {
                 m.react('🔍');
 
                 try {
-                    const url = `https://dixhub.one/v1/sh/ytsearch?q=${encodeURIComponent(text.trim())}`;
-                    const { data } = await axios.get(url);
-                    const results = Array.isArray(data?.data?.results) ? data.data.results : [];
-                    const vids = results.slice(0, 3);
+                    const results = await ytsearch(text.trim(), 3);
 
-                    if (vids.length === 0) {
+                    if (!results.length) {
                         m.react('❌');
                         return m.reply(`❯❯ 𝗘𝗥𝗥𝗢𝗥: No se detectaron resultados.`);
                     }
 
                     let mensaje = `❯❯ 𝗬𝗢𝗨𝗧𝗨𝗕𝗘 𝗦𝗘𝗔𝗥𝗖𝗛 𝗥𝗘𝗦𝗨𝗟𝗧𝗦\n\n`;
 
-                    vids.forEach((vid, index) => {
+                    results.forEach((vid, index) => {
                         const vistasTexto = typeof vid.vistas === 'number' ? vid.vistas.toLocaleString() : (vid.vistas || 'No disponible');
                         mensaje += `*# RESULTADO ${index + 1}*\n` +
-                                   `❖ 𝗧𝗜𝗧𝗨𝗟𝗢: ${vid.titulo || 'No disponible'}\n` +
+                                   `❖ 𝗧𝗜𝗧𝗨𝗟𝗢: ${vid.title || 'No disponible'}\n` +
                                    `❖ 𝗗𝗨𝗥𝗔𝗖𝗜𝗢𝗡: ${vid.duracion || 'No disponible'}\n` +
                                    `❖ 𝗩𝗜𝗦𝗧𝗔𝗦: ${vistasTexto}\n` +
                                    `❖ 𝗔𝗨𝗧𝗢𝗥: ${vid.canal || 'No disponible'}\n` +
@@ -37,7 +34,7 @@ export const ytSearchCommand = {
                     await conn.sendMessage(m.chat, {
                         product: {
                             productImage: {
-                                url: vids[0].miniatura
+                                url: results[0].miniatura
                             },
                             title: "YOUTUBE SEARCH",
                             description: `Resultados encontrados para: ${text}`,

@@ -1,41 +1,20 @@
-import fetch from "node-fetch";
-import axios from 'axios';
+import { aiChat } from '../../src/utils/local-api.js';
+import tts from '../../src/scrapers/tts.js';
 
 const userSessions = new Map();
 
 async function enviarPromptDeepAI(text, userId) {
-  let session = userSessions.get(userId) || {};
+  const history = userSessions.get(userId) || [];
+  const contexto = history.length
+    ? `[Conversación anterior]\n${history.map(h => `${h.role === 'user' ? 'Usuario' : 'IA'}: ${h.content}`).join('\n')}\n\n`
+    : '';
 
-  const payload = {
-    text: text.trim(),
-    ...(session.conversation_id && { conversation_id: session.conversation_id }),
-    ...(session.auth_token && { auth_token: session.auth_token }),
-    ...(session.session_cookie && { session_cookie: session.session_cookie }),
-    ...(session.client_session_id && { client_session_id: session.client_session_id })
-  };
-
-  const apiKeyHeader = typeof apikey !== 'undefined' ? apikey : "";
-
-  const { data: res } = await axios.get(`https://dixhub.one/v1/deepai`, {
-    params: payload,
-    headers: {
-      'x-api-key': apiKeyHeader,
-      'Accept': 'application/json'
-    }
+  const response = await aiChat(`${contexto}Usuario: ${text.trim()}`, {
+    system: 'Eres un asistente útil que responde en español de forma clara y breve.'
   });
 
-  if (!res || !res.success) {
-    throw new Error(res?.data?.response || 'Error al comunicarse con la API de DeepAI.');
-  }
-
-  userSessions.set(userId, {
-    conversation_id: res.conversation_id || session.conversation_id,
-    auth_token: res.auth_token || session.auth_token,
-    session_cookie: res.session_cookie || session.session_cookie,
-    client_session_id: res.client_session_id || session.client_session_id
-  });
-
-  return res.data?.response || res.reply || '';
+  userSessions.set(userId, [...history.slice(-6), { role: 'user', content: text.trim() }, { role: 'assistant', content: response }]);
+  return response;
 }
 
 function limpiarTextoParaTTS(texto) {
@@ -71,31 +50,17 @@ function dividirTextoEnFragmentos(texto, maxLongitud = 250) {
 }
 
 async function obtenerAudioTTS(texto) {
-  const voces = ["6", "8"];
-  const vozElegida = voces[Math.floor(Math.random() * voces.length)];
   const textoLimpio = limpiarTextoParaTTS(texto);
 
   if (!textoLimpio) {
     throw new Error("El texto procesado quedó vacío para la lectura.");
   }
 
-  const apiKeyHeader = typeof apikey !== 'undefined' ? apikey : "dix_free";
   const fragmentos = dividirTextoEnFragmentos(textoLimpio, 250);
   const buffers = [];
 
   for (const fragmento of fragmentos) {
-    const url = `https://dixhub.one/v1/tts?text=${encodeURIComponent(fragmento)}&voice=${vozElegida}`;
-    const response = await fetch(url, {
-      headers: {
-        'x-api-key': apiKeyHeader
-      }
-    });
-
-    if (!response.ok) {
-      throw new Error(`Error en API TTS: ${response.status}`);
-    }
-
-    const bufferFragmento = await response.buffer();
+    const bufferFragmento = await tts(fragmento);
     buffers.push(bufferFragmento);
   }
 

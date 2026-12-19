@@ -1,7 +1,4 @@
-import axios from 'axios';
-
-const NOVA_ENDPOINT = 'https://dixhub.one/v1/nova';
-const NOVA_APIKEY = apikey; 
+import { aiChat } from '../../src/utils/local-api.js';
 
 const memoryStore = new Map();
 const MAX_CONVERSATIONS = 9;
@@ -78,35 +75,24 @@ export const novaCommand = {
                 try {
                     const history = getHistory(m);
                     const historyPrefix = formatHistory(history);
+                    const channelInfo = global.channelInfo || {};
 
                     const payloadText =
                         `${historyPrefix}` +
                         `Mensaje actual del usuario: "${text}"\n\n` +
                         `Tu respuesta:`;
 
-                    const body = {
-                        text: payloadText,
-                        historial: []
-                    };
+                    const response = (await aiChat(payloadText, {
+                        system: 'Eres Nova, una asistente amigable que responde en español.'
+                    })).trim();
 
-                    const { data } = await axios.post(
-                        `${NOVA_ENDPOINT}?apikey=${NOVA_APIKEY}`,
-                        body,
-                        { headers: { 'Content-Type': 'application/json' } }
-                    );
-
-                    if (!data || !data.success || !data.data || !data.data.response) {
-                        throw new Error('Respuesta inválida del servicio Nova');
-                    }
-
-                    const response = data.data.response.trim();
                     addToHistory(m, text, response);
 
                     await conn.sendPreviewMessage(m.chat, response, {
                         type: 3,
                         ratio: 'landscape',
                         url: global.surl ? global.surl(conn) : 'https://whatsapp.com',
-                        thumbnail: 'https://cdn.dixhub.one/me/d22cc191-db42-42d0-9560-f7a1efa730a1.jpg',
+                        thumbnail: typeof img === 'function' ? img(conn) : null,
                         title: 'NOVA AI',
                         body: 'CATEGORÍA: Inteligencia Artificial',
                         quoted: m,
@@ -120,7 +106,7 @@ export const novaCommand = {
                     await m.react('✅');
 
                 } catch (e) {
-                    console.error('Error en Nova IA:', e.response ? JSON.stringify(e.response.data) : e.message);
+                    console.error('Error en Nova IA:', e.message);
                     await m.react('✖️');
                     m.reply(`> *⚠ Error al procesar la respuesta.*`);
                 }

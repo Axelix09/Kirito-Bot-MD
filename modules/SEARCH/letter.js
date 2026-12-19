@@ -1,8 +1,4 @@
-import fetch from 'node-fetch';
-
-const HEADERS = {
-  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
-};
+import { lyricsSearch } from '../../src/utils/local-api.js';
 
 function cleanLyrics(lyrics = '') {
   return String(lyrics)
@@ -22,32 +18,6 @@ function formatLyrics(title, artist, lyrics, extra = {}) {
   return txt;
 }
 
-async function getLyrics(query) {
-  try {
-    const url = `https://dixhub.one/v1/letters?q=${encodeURIComponent(query)}&apikey=${apikey}`;
-    const res = await fetch(url, { headers: HEADERS });
-    if (!res.ok) return null;
-
-    const body = await res.json();
-    if (!body.success || !body.data) return null;
-
-    const data = body.data;
-    const rawLyrics = data.answer || cleanLyrics(data.synced || '');
-    if (!rawLyrics) return null;
-
-    return {
-      title: data.track || data.title,
-      artist: data.artist,
-      album: data.album,
-      durationFormatted: data.durationFormatted,
-      cover: data.cover,
-      lyrics: cleanLyrics(rawLyrics)
-    };
-  } catch {
-    return null;
-  }
-}
-
 export const lyricsCommand = {
   category: 'tools',
   commands: {
@@ -65,7 +35,7 @@ export const lyricsCommand = {
         await m.react('🔍');
 
         try {
-          const result = await getLyrics(text);
+          const result = await lyricsSearch(text);
 
           if (!result || !result.lyrics) {
             await m.react('✖️');
@@ -77,7 +47,7 @@ export const lyricsCommand = {
 
           await m.react('✅');
           return m.reply(
-            formatLyrics(result.title, result.artist, result.lyrics, result)
+            formatLyrics(result.title, result.artist, cleanLyrics(result.lyrics), result)
           );
         } catch (e) {
           await m.react('✖️');

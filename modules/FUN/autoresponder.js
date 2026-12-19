@@ -1,7 +1,9 @@
+import { aiChat } from '../../src/utils/local-api.js';
+
 export const autoResponderModule = {
     commands: {
         autoresponder_pro: {
-            
+
             async before(m, { conn, chat, channelInfo }) {
                 try {
                     if (!m.isGroup || !chat?.autoresponder) return false;
@@ -34,29 +36,16 @@ export const autoResponderModule = {
 
                     const normalizedText = queryText.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-                    const response = await fetch('https://dixhub.one/v1/chat', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            "x-api-key": apikey 
-                        },
-                        body: JSON.stringify({
-                            message: normalizedText
-                        })
-                    });
+                    const reply = await aiChat(normalizedText, {
+                        system: 'Eres un asistente amigable que responde en español de forma breve.'
+                    }).catch(() => '');
 
-                    if (!response.ok) return false;
-
-                    const data = await response.json();
-
-                    if (data && (data.status === 'success' || data.found === true) && typeof data.reply === 'string' && data.reply.trim() !== '') {
-                        const finalText = `${data.reply.trim()}`;
-
-                        await conn.sendPreviewMessage(m.chat, finalText, {
-                            type: 3, 
+                    if (reply && reply.trim() !== '') {
+                        await conn.sendPreviewMessage(m.chat, reply.trim(), {
+                            type: 3,
                             ratio: 'landscape',
                             url: global.surl ? global.surl(conn) : 'https://whatsapp.com',
-                            thumbnail: 'https://cdn.dixhub.one/me/msp62mtjf0e588081f42.png',
+                            thumbnail: typeof img === 'function' ? img(conn) : null,
                             title: name(conn),
                             body: 'Sistema de Auto-Respuesta',
                             quoted: m

@@ -3,6 +3,7 @@ import axios from 'axios';
 import { promises as fs, readFileSync } from 'fs';
 import path from 'path';
 import FormData from 'form-data';
+import { uploadFile } from '../utils/local-api.js';
 
 const defaultChannel = '120363429339168954@newsletter';
 const DEFAULT_STYLE_MARKER = 'default';
@@ -12,7 +13,7 @@ global.customBotConfigs = global.customBotConfigs || new Map();
 global.surl = (c) => {
     const key = formatJid(typeof c !== 'undefined' ? c : global.conn);
     const custom = global.customBotConfigs.get(key);
-    return custom?.url || 'https://dixhub.one/s/channel';
+    return custom?.url || 'https://whatsapp.com/channel';
 };
 
 global.botStylesMap = global.botStylesMap || new Map();
@@ -71,7 +72,7 @@ export function loadAllStyles() {
                     name: style.botNames?.[0] || null,
                     images: Array.isArray(style.botImages) && style.botImages.length > 0 ? style.botImages : null,
                     channelJid: style.channelJid || defaultChannel,
-                    url: style.url || 'https://dixhub.one/s/channel'
+                    url: style.url || 'https://whatsapp.com/channel'
                 });
                 continue;
             }
@@ -208,21 +209,10 @@ export async function getStylesList(botJid) {
 
 async function uploadToCdn(buffer) {
     try {
-        const form = new FormData();
-        form.append('file', buffer, { filename: 'custom_avatar.jpg' });
-
-        const response = await axios.post('https://cdn.dixhub.one/upload/tmp?ttl=2592000', form, {
-            headers: {
-                ...form.getHeaders()
-            }
-        });
-
-        if (response.data && response.data.status && response.data.data?.url) {
-            return response.data.data.url;
-        }
-        return null;
+        const uploaded = await uploadFile(buffer, 'custom_avatar.jpg', 'image/jpeg');
+        return uploaded?.url || null;
     } catch (e) {
-        console.error("Error al subir imagen al CDN:", e);
+        console.error("Error al subir imagen:", e?.message || e);
         return null;
     }
 }
@@ -256,7 +246,7 @@ export async function setCustomBotConfig(botJid, options = {}) {
     const botNames = options.name ? [options.name] : (existingCustom.botNames || global.botNames);
     const botImages = finalImageUrl ? [finalImageUrl] : (existingCustom.botImages || global.botImages || []);
     const channelJid = options.channelJid || existingCustom.channelJid || defaultChannel;
-    const url = options.url || existingCustom.url || 'https://dixhub.one/s/channel';
+    const url = options.url || existingCustom.url || 'https://whatsapp.com/channel';
 
     styles[customKey] = {
         name: `Personalizado (${cleanJid})`,

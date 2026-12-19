@@ -7,7 +7,7 @@ import axios from 'axios';
 global.getRealJid = getRealJid;
 global.albumStorage = global.albumStorage || new Map();
 
-const DEFAULT_PROFILE = 'https://cdn.dixhub.one/me/bigq_20260904-c91x-69qx-b919.jpg';
+const getDefaultProfile = () => (typeof img === 'function' ? (img(global.conn) || null) : null);
 
 const cleanAlbumItems = (conn, list) => {
     if (!Array.isArray(list)) return [];
@@ -122,9 +122,9 @@ const initConn = (conn) => {
                 attrs: { target: jid, to: '@s.whatsapp.net', type: 'get', xmlns: 'w:profile:picture' },
                 content: [{ tag: 'picture', attrs: { type: 'image', query: 'url' } }]
             });
-            return result?.content?.[0]?.attrs?.url || DEFAULT_PROFILE;
+            return result?.content?.[0]?.attrs?.url || getDefaultProfile();
         } catch {
-            return DEFAULT_PROFILE;
+            return getDefaultProfile();
         }
     };
 

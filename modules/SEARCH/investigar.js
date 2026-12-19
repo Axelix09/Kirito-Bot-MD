@@ -1,4 +1,4 @@
-import fetch from 'node-fetch';
+import { searchWeb, aiChat } from '../../src/utils/local-api.js';
 
 export const downloadsModule = {
     category: 'search',
@@ -12,60 +12,37 @@ export const downloadsModule = {
                 }
 
                 const queryParam = text.trim();
-                const apiKey = global.apikey || '';
 
-                
                 try {
-                    const apiUrl = `https://dixhub.one/v1/investigar?q=${encodeURIComponent(queryParam)}&apikey=${encodeURIComponent(apiKey)}`;
-
-                    const response = await fetch(apiUrl, {
-                        headers: {
-                            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                            'Accept': 'application/json'
-                        },
-                        timeout: 20000
-                    });
-
-                    if (!response.ok) {
-                        throw new Error(`HTTP Error: ${response.status} ${response.statusText}`);
-                    }
-
-                    const json = await response.json();
-
-                    if (!json.success || !json.data) {
+                    const results = await searchWeb(queryParam, 6);
+                    if (!results.length) {
                         return conn.reply(m.chat, `⚠️ No se pudo obtener información para la investigación: "${queryParam}"`, m);
                     }
 
-                    const { answer, sources } = json.data;
+                    const contexto = results.map((r, i) =>
+                        `[${i + 1}] ${r.title}\n${r.snippet}\nFuente: ${r.link}`
+                    ).join('\n\n');
+
+                    const answer = await aiChat(
+                        `Investiga y responde en español la siguiente consulta usando estos resultados de búsqueda:\n\nConsulta: ${queryParam}\n\nResultados:\n${contexto}\n\nDa una respuesta clara, resumida y útil.`,
+                        { system: 'Eres un asistente que investiga temas y responde con información clara en español.' }
+                    );
 
                     let outputMessage = `🔍 *RESULTADO DE LA INVESTIGACIÓN*\n\n`;
                     outputMessage += `📌 *Consulta:* ${queryParam}\n\n`;
-                    outputMessage += `💡 *Respuesta:*\n${answer || 'Sin respuesta disponible.'}\n\n`;
+                    outputMessage += `💡 *Respuesta:*\n${answer}\n\n`;
 
-                    if (Array.isArray(sources) && sources.length > 0) {
-                        outputMessage += `📚 *FUENTES CONSULTADAS* (${sources.length}):\n`;
-                        sources.forEach((source, index) => {
-                            const title = source.title || 'Fuente sin título';
-                            const url = source.url || '';
-                            outputMessage += `${index + 1}. *${title}*\n🔗 ${url}\n`;
-                        });
-                    }
+                    const sources = results.slice(0, 5);
+                    outputMessage += `📚 *FUENTES CONSULTADAS* (${sources.length}):\n`;
+                    sources.forEach((source, index) => {
+                        outputMessage += `${index + 1}. *${source.title || 'Fuente sin título'}*\n🔗 ${source.link}\n`;
+                    });
 
-                    await global.inapp({chat: m.chat, conn: conn, text: outputMessage.trim(), title: name(conn)});
+                    await global.inapp({ chat: m.chat, conn: conn, text: outputMessage.trim(), title: name(conn) });
 
                 } catch (error) {
                     console.error('Error en comando investigar:', error);
-
-                    let safeError = error.message || 'Error desconocido';
-
-                    if (global.key) {
-                        safeError = safeError.replace(new RegExp(global.key, 'g'), '***HIDDEN_KEY***');
-                    }
-                    if (global.apikey) {
-                        safeError = safeError.replace(new RegExp(global.apikey, 'g'), '***HIDDEN_KEY***');
-                    }
-                    safeError = safeError.replace(/https?:\/\/[^\s]+/g, '[URL]');
-
+                    const safeError = (error.message || 'Error desconocido').replace(/https?:\/\/[^\s]+/g, '[URL]');
                     await conn.reply(m.chat, `❌ Error al realizar la investigación:\n\n${safeError}`, m);
                 }
             }

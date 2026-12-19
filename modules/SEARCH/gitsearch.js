@@ -1,8 +1,5 @@
 import fetch from "node-fetch";
 
-const KIRITO_API_KEY = process.env.KIRITO_API_KEY || 'dix_hd9b9m2orplb';
-const KIRITO_BASE    = 'https://dixhub.one';
-
 function buildQuery(m, command, args, text) {
     if (Array.isArray(args) && args.length) return args.join(' ').trim();
     if (typeof text === 'string' && text.trim()) {
@@ -34,50 +31,39 @@ export const gittrackerCommand = {
                 await m.react('🕒');
 
                 try {
-                    const endpoint = new URL(`${KIRITO_BASE}/v1/gittracker`);
+                    const endpoint = new URL('https://api.github.com/search/repositories');
                     endpoint.searchParams.set('q', query);
+                    endpoint.searchParams.set('per_page', '10');
 
                     const res = await fetch(endpoint.toString(), {
                         method: 'GET',
                         headers: {
-                            'x-api-key': KIRITO_API_KEY,
-                            'User-Agent': 'Drive-Client'
+                            'Accept': 'application/vnd.github+json',
+                            'User-Agent': 'Kirito-Bot-MD'
                         }
                     });
 
                     let json;
                     try { json = await res.json(); } catch (_) { json = null; }
 
-                    if (!res.ok || !json || !json.success || !json.data) {
+                    if (!res.ok || !json || !Array.isArray(json.items)) {
                         await m.react('❌');
-                        return m.reply(`> ⚔ Error: ${json?.error?.message || `HTTP ${res.status}`}`);
+                        return m.reply(`> ⚔ Error: ${json?.message || `HTTP ${res.status}`}`);
                     }
 
-                    const d       = json.data;
-                    const repos   = d.repositories  || [];
-                    const samples = d.fileSamples   || [];
-                    const stats   = d.stats         || {};
+                    const repos = json.items;
 
-                    let txt = `*── 「 KIRITO GIT TRACKER 」 ──*\n\n`;
-                    txt += `▢ *Consulta:* ${d.query}\n`;
-                    txt += `▢ *Archivos:* ${stats.totalFilesMatched ?? samples.length}\n`;
-                    txt += `▢ *Repos:* ${stats.totalUniqueRepositories ?? repos.length}\n\n`;
+                    let txt = `*── 「 GITHUB SEARCH 」 ──*\n\n`;
+                    txt += `▢ *Consulta:* ${query}\n`;
+                    txt += `▢ *Repos:* ${json.total_count ?? repos.length}\n\n`;
 
                     if (repos.length) {
-                        txt += `*Repositorios (${repos.length}):*\n`;
-                        repos.forEach((r, i) => { txt += `*${i + 1}.* ${r}\n`; });
-                        txt += `\n`;
-                    }
-
-                    if (samples.length) {
-                        const limit = 10;
-                        txt += `*Archivos (${samples.length}):*\n`;
-                        samples.slice(0, limit).forEach((f, i) => {
-                            txt += `*${i + 1}.* \`${f.filePath}\`\n   ↳ ${f.repository}\n   ↳ ${f.fileUrl}\n\n`;
+                        repos.forEach((r, i) => {
+                            txt += `*${i + 1}.* ${r.full_name}\n   ↳ ${r.html_url}\n`;
+                            if (r.description) txt += `   ↳ ${String(r.description).slice(0, 100)}\n`;
+                            if (r.language) txt += `   ↳ ${r.language} · ⭐ ${r.stargazers_count ?? 0}\n`;
+                            txt += `\n`;
                         });
-                        if (samples.length > limit) {
-                            txt += `_...y ${samples.length - limit} archivo(s) más._\n\n`;
-                        }
                     }
 
                     txt += `> *Powered by Axelix09.*`;

@@ -1,6 +1,5 @@
-import fetch from "node-fetch";
-import { FormData, Blob } from "formdata-node";
 import { fileTypeFromBuffer } from "file-type";
+import { uploadFile } from "../../src/utils/local-api.js";
 
 export const uploadCommand = {
     category: 'tools',
@@ -56,32 +55,18 @@ export const uploadCommand = {
                             const type = await fileTypeFromBuffer(buffer);
                             const fileName = `file_${Date.now()}_${Math.floor(Math.random() * 1000)}.${type?.ext || 'bin'}`;
 
-                            const formData = new FormData();
-                            const blob = new Blob([buffer], { type: mime || type?.mime || 'application/octet-stream' });
-                            formData.append('file', blob, fileName);
-
-                            const response = await fetch('https://cdn.dixhub.one/upload', {
-                                method: 'POST',
-                                body: formData,
-                                headers: { 'User-Agent': 'Drive-Client' }
-                            });
-
-                            const json = await response.json();
-
-                            if (json.status && json.data) {
-                                uploadedFiles.push(json.data);
-                            }
+                            const uploaded = await uploadFile(buffer, fileName, mime || type?.mime || 'application/octet-stream');
+                            uploadedFiles.push(uploaded);
                         } catch (err) {
                             continue;
                         }
                     }
 
                     if (uploadedFiles.length > 0) {
-                        let txt = `*── 「 KIRITO CDN 」 ──*\n\n`;
+                        let txt = `*── 「 ARCHIVOS SUBIDOS 」 ──*\n\n`;
 
                         if (uploadedFiles.length === 1) {
                             let result = uploadedFiles[0];
-                            txt += `▢ *ID:* ${result.public_id}\n`;
                             txt += `▢ *URL:* ${result.url}\n\n`;
                         } else {
                             txt += `*Archivos subidos (${uploadedFiles.length}):*\n\n`;

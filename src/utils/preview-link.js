@@ -62,9 +62,9 @@ export function initPreview(conn) {
         const {
             type = 1,
             ratio = 'landscape',
-            url = 'https://cdn.dixhub.one',
+            url = 'https://whatsapp.com',
             thumbnail = null,
-            icon = 'https://cdn.dixhub.one/me/gb9z_20260922-c91x-kyui-0440.png',
+            icon = null,
             title = '',
             body = '',
             quoted = null,

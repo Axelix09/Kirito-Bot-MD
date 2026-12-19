@@ -1,5 +1,4 @@
-import fetch from 'node-fetch'
-import { DAILY_LIMIT_MESSAGE, assertNoLimit, isLimitError } from '../../src/utils/kiritoLimit.js';
+import { teraboxInfo, teraboxDownloadLink } from '../../src/scrapers/zen/terabox.js';
 
 const getMimeFromFormat = (format) => {
     const map = {
@@ -19,9 +18,9 @@ const getMimeFromFormat = (format) => {
         png: 'image/png',
         webp: 'image/webp',
         gif: 'image/gif'
-    }
-    return map[String(format || '').toLowerCase()] || 'application/octet-stream'
-}
+    };
+    return map[String(format || '').toLowerCase()] || 'application/octet-stream';
+};
 
 export const teraboxDownloadModule = {
     category: 'descargas',
@@ -30,73 +29,51 @@ export const teraboxDownloadModule = {
             name: 'terabox',
             alias: ['tb', 'teraboxdl', 'tbox'],
             run: async (m, { conn, args }) => {
-                if (!args[0]) return m.reply(`*✰ Ingresa un enlace de Terabox.*`)
+                if (!args[0]) return m.reply(`*✰ Ingresa un enlace de Terabox.*`);
 
-                const regexTerabox = /^(https?:\/\/)?(www\.)?(terabox\.com|teraboxapp\.com|terabox\.app|1024terabox\.com|freeterabox\.com|nephobox\.com|4funbox\.com|mirrobox\.com|momerybox\.com|tibibox\.com|landclouddrive\.com)\/s\/[^\s]+$/i
-                if (!regexTerabox.test(args[0])) return m.reply(`*ஐ Enlace no válido.*`)
+                const regexTerabox = /^(https?:\/\/)?(www\.)?(terabox\.com|teraboxapp\.com|terabox\.app|1024terabox\.com|freeterabox\.com|nephobox\.com|4funbox\.com|mirrobox\.com|momerybox\.com|tibibox\.com|landclouddrive\.com)\/s\/[^\s]+$/i;
+                if (!regexTerabox.test(args[0])) return m.reply(`*ஐ Enlace no válido.*`);
 
                 try {
-                    if (m.react) await m.react("⏳")
+                    if (m.react) await m.react('⏳');
 
-                    const res = await fetch(`https://dixhub.one/v1/d/terabox?url=${encodeURIComponent(args[0])}&apikey=${apikey}`, {
-                        headers: {
-                            'x-api-key': apikey,
-                            'Accept': 'application/json'
-                        }
-                    })
-                    const json = assertNoLimit(await res.json())
+                    const info = await teraboxInfo(args[0]);
+                    const file = info.files[0];
+                    const videoItem = info.videos[0];
+                    const photoItem = info.photos[0];
+                    const audioItem = info.audios[0];
 
-                    if (!json.success || !json.data) {
-                        throw new Error("No data found")
-                    }
+                    const caption = `\t\t\t*TERABOX DOWNLOADER*\n\n> ム *Título:* ${info.title || 'N/A'}\n> ღ *Autor:* ${info.author || 'N/A'}\n> ✰ *Link:* ${args[0]}\n`;
 
-                    const d = json.data
-                    const caption = `\t\t\t*TERABOX DOWNLOADER*\n\n> ム *Título:* ${d.title || 'N/A'}\n> ღ *Autor:* ${d.author || 'N/A'}\n> ✰ *Link:* ${args[0]}\n`
+                    const target = file || videoItem || audioItem || photoItem;
+                    if (!target) throw new Error('No media found');
 
-                    const file = d.files?.[0]
-                    const videoItem = d.videos?.[0]
-                    const photoItem = d.photos?.[0]
-                    const audioItem = d.audios?.[0]
+                    const url = await teraboxDownloadLink(info, target);
+                    const format = target.format || 'mp4';
 
-                    if (file) {
-                        const fileName = file.title
-                            ? `${file.title}.${file.format}`
-                            : `${(d.title || 'terabox_file').replace(/\.[^.]+$/, '')}.${file.format}`
-                        await conn.sendMessage(m.chat, {
-                            document: { url: file.url },
-                            mimetype: getMimeFromFormat(file.format),
-                            fileName,
-                            caption
-                        }, { quoted: m })
-                    } else if (videoItem) {
-                        await conn.sendMessage(m.chat, {
-                            video: { url: videoItem.url },
-                            caption
-                        }, { quoted: m })
-                    } else if (audioItem) {
-                        await conn.sendMessage(m.chat, {
-                            audio: { url: audioItem.url },
-                            mimetype: 'audio/mpeg',
-                            ptt: false
-                        }, { quoted: m })
-                        await conn.sendMessage(m.chat, { text: caption }, { quoted: m })
-                    } else if (photoItem) {
-                        await conn.sendMessage(m.chat, {
-                            image: { url: photoItem.url },
-                            caption
-                        }, { quoted: m })
+                    if (videoItem && target === videoItem) {
+                        await conn.sendMessage(m.chat, { video: { url }, caption }, { quoted: m });
+                    } else if (audioItem && target === audioItem) {
+                        await conn.sendMessage(m.chat, { audio: { url }, mimetype: 'audio/mpeg', ptt: false }, { quoted: m });
+                        await conn.sendMessage(m.chat, { text: caption }, { quoted: m });
+                    } else if (photoItem && target === photoItem) {
+                        await conn.sendMessage(m.chat, { image: { url }, caption }, { quoted: m });
                     } else {
-                        throw new Error("No media found")
+                        await conn.sendMessage(m.chat, {
+                            document: { url },
+                            mimetype: getMimeFromFormat(format),
+                            fileName: target.name,
+                            caption
+                        }, { quoted: m });
                     }
 
-                    if (m.react) await m.react("✅")
+                    if (m.react) await m.react('✅');
                 } catch (e) {
-                    if (m.react) await m.react("❌")
-                    if (isLimitError(e)) return m.reply(DAILY_LIMIT_MESSAGE)
-                    console.error(e)
-                    m.reply(`⍰ No se pudo descargar el contenido.\n\n> Posiblemente el enlace no sea válido o el archivo sea privado.\n> Por favor intenta de nuevo o intenta con otro link.`)
+                    if (m.react) await m.react('❌');
+                    console.error(e);
+                    m.reply(`⍰ No se pudo descargar el contenido.\n\n> Posiblemente el enlace no sea válido o el archivo sea privado.\n> Por favor intenta de nuevo o intenta con otro link.`);
                 }
             }
         }
     }
-}
+};

@@ -1,9 +1,8 @@
-import axios from 'axios';
-import https from 'node:https';
+import { aiChat } from '../../src/utils/local-api.js';
 
 const userSessions = new Map();
 
-export const ecoGptModule = {
+export const ecoGptCommand = {
   category: 'ai',
   commands: {
     ecogpt: {
@@ -26,43 +25,25 @@ export const ecoGptModule = {
         await m.react('🕓');
 
         try {
-          let session = userSessions.get(userId) || {};
+          const history = userSessions.get(userId) || [];
+          const contexto = history.length
+            ? `[Conversación anterior]\n${history.map(h => `${h.role === 'user' ? 'Usuario' : 'IA'}: ${h.content}`).join('\n')}\n\n`
+            : '';
 
-          const payload = {
-            message: text.trim(),
-            ...(session.conversation_id && { conversation_id: session.conversation_id }),
-            ...(session.auth_token && { auth_token: session.auth_token }),
-            ...(session.session_cookie && { session_cookie: session.session_cookie }),
-            ...(session.client_session_id && { client_session_id: session.client_session_id })
-          };
-
-          const { data: res } = await axios.post('https://dixhub.one/v1/ecogpt', payload, {
-            headers: {
-              'x-api-key': apikey,
-              'Content-Type': 'application/json'
-            }
+          const respuestaTexto = await aiChat(`${contexto}Usuario: ${text.trim()}`, {
+            system: 'Eres EcoGPT, un asistente útil que responde en español.'
           });
 
-          if (!res || !res.ok) {
-            throw new Error(res?.reply || 'Error al comunicarse con la API de EcoGPT.');
-          }
+          userSessions.set(userId, [...history.slice(-8), { role: 'user', content: text.trim() }, { role: 'assistant', content: respuestaTexto }]);
 
-          userSessions.set(userId, {
-            conversation_id: res.conversation_id || session.conversation_id,
-            auth_token: res.auth_token || session.auth_token,
-            session_cookie: res.session_cookie || session.session_cookie,
-            client_session_id: res.client_session_id || session.client_session_id
-          });
-
-          const mensajeFormateado = res.reply ? res.reply.trim() : '_Sin respuesta._';
-          const thumbnail = await getBuffer('https://ecogpt.com/logo192.png').catch(() => null);
+          const mensajeFormateado = respuestaTexto || '_Sin respuesta._';
           const channelInfo = global.channelInfo || {};
 
           await conn.sendPreviewMessage(m.chat, mensajeFormateado, {
-            type: 3, 
+            type: 3,
             ratio: 'landscape',
             url: global.surl ? global.surl(conn) : 'https://whatsapp.com',
-            thumbnail: thumbnail,
+            thumbnail: typeof img === 'function' ? img(conn) : null,
             title: 'ECOGPT',
             body: 'CATEGORÍA: Inteligencia Artificial',
             quoted: m,
@@ -72,7 +53,7 @@ export const ecoGptModule = {
               mentionedJid: [m.sender]
             }
           });
-          
+
           await m.react('✅');
         } catch (e) {
           await m.react('✖️');
@@ -82,14 +63,3 @@ export const ecoGptModule = {
     }
   }
 };
-
-function getBuffer(url) {
-  return new Promise((resolve, reject) => {
-    https.get(url, (res) => {
-      const chunks = [];
-      res.on('data', (c) => chunks.push(c));
-      res.on('end', () => resolve(Buffer.concat(chunks)));
-      res.on('error', reject);
-    }).on('error', reject);
-  });
-}
