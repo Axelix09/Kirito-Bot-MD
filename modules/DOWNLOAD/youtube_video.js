@@ -45,6 +45,7 @@ async function descargarVideoKirito(videoUrl) {
         downloadURL: data.url,
         filePath: data.filePath || null,
         tempDir: data.tempDir || null,
+        headers: data.headers || undefined,
         source: data.source || null
     };
 }
@@ -106,7 +107,7 @@ const ejecutarVideo = async (m, { conn, text, command, usedPrefix }) => {
                 let tempDir = scraperResult.tempDir || null;
                 try {
                     videoFile = scraperResult.filePath
-                        || (await downloadMediaToFile(scraperResult.downloadURL, VIDEO_MAX_BYTES)).path;
+                        || (await downloadMediaToFile(scraperResult.downloadURL, VIDEO_MAX_BYTES, scraperResult.headers)).path;
                 } catch (dlErr) {
                     const fb = await youtubeFallbackToFile(videoUrl, false, VIDEO_MAX_BYTES, scraperResult.source);
                     videoFile = fb.path;

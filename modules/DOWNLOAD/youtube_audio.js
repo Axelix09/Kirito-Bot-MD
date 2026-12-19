@@ -47,6 +47,7 @@ async function descargarMusicaKirito(videoUrl) {
         miniatura: data.miniatura || '',
         mime: data.mime || 'audio/mpeg',
         ext: data.ext || 'mp3',
+        headers: data.headers || undefined,
         source: data.source || null
     };
 }
@@ -116,7 +117,7 @@ export const downloadsModule = {
                             let audioExt = scraperResult.ext || 'mp3';
                             try {
                                 audioFile = scraperResult.filePath
-                                    || (await downloadMediaToFile(scraperResult.downloadURL, AUDIO_MAX_BYTES)).path;
+                                    || (await downloadMediaToFile(scraperResult.downloadURL, AUDIO_MAX_BYTES, scraperResult.headers)).path;
                             } catch (dlErr) {
                                 const fb = await youtubeFallbackToFile(videoUrl, true, AUDIO_MAX_BYTES, scraperResult.source);
                                 audioFile = fb.path;

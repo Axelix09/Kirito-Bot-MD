@@ -78,6 +78,8 @@ export async function ytsearch(query, limit = 10) {
 }
 
 const SS_BASE = 'https://apipy.ssyoutube-downloader.com';
+const SS_HEADERS = { Referer: 'https://www.ssyoutube-downloader.com/es', Accept: 'application/json, */*' };
+const Y2_HEADERS = { Origin: 'https://iframe.y2meta-uk.com', Referer: 'https://iframe.y2meta-uk.com/', Accept: '*/*' };
 const ssClient = axios.create({
     baseURL: SS_BASE,
     timeout: 30000,
@@ -155,6 +157,7 @@ export async function youtubeDownload(query, type = 'video') {
             quality: esAudio ? info.audioQuality : info.videoQuality,
             mime: esAudio ? 'audio/mpeg' : 'video/mp4',
             ext: esAudio ? 'mp3' : 'mp4',
+            headers: Y2_HEADERS,
             source: 'y2mate'
         };
     } catch (error) {
@@ -175,6 +178,7 @@ export async function youtubeDownload(query, type = 'video') {
             quality: esAudio ? 'MP3' : (info.quality || 'video'),
             mime: esAudio ? 'audio/mpeg' : 'video/mp4',
             ext: esAudio ? 'mp3' : 'mp4',
+            headers: SS_HEADERS,
             source: 'ssyoutube'
         };
     } catch (error) {
@@ -196,7 +200,7 @@ export async function youtubeFallbackToFile(videoUrl, esAudio, maxBytes, exclude
             const info = await y2mateInfo(url);
             const link = esAudio ? info.audioUrl : info.videoUrl;
             if (!link) throw new Error('sin enlace de descarga');
-            const dl = await downloadMediaToFile(link, maxBytes);
+            const dl = await downloadMediaToFile(link, maxBytes, Y2_HEADERS);
             return {
                 path: dl.path,
                 tempDir: null,
@@ -215,7 +219,7 @@ export async function youtubeFallbackToFile(videoUrl, esAudio, maxBytes, exclude
             const info = await ssyoutubeInfo(url);
             const link = esAudio ? info.audioUrl : info.videoUrl;
             if (!link) throw new Error('sin enlace de descarga');
-            const dl = await downloadMediaToFile(link, maxBytes);
+            const dl = await downloadMediaToFile(link, maxBytes, SS_HEADERS);
             return {
                 path: dl.path,
                 tempDir: null,
