@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { randomWaifuUrl } from '../../src/utils/nsfw-local.js';
 
 export const nsfwCommand = {
     category: 'nsfw',
@@ -10,7 +11,12 @@ export const nsfwCommand = {
             run: async (m, { conn }) => {
                 try {
                     await m.react('⏳');
-                    const response = await axios.get('https://api.yuki-wabot.my.id/nsfw/waifu', { responseType: 'arraybuffer' });
+                    const url = randomWaifuUrl();
+                    const response = await axios.get(url, {
+                        responseType: 'arraybuffer',
+                        timeout: 20000,
+                        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', Referer: `${new URL(url).origin}/` }
+                    });
                     if (!response.data) throw new Error();
                     await conn.sendMessage(m.chat, { image: Buffer.from(response.data), caption: '_Aquí tienes tu imagen._' }, { quoted: m });
                     await m.react('✅');

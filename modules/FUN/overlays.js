@@ -14,8 +14,8 @@ const createCanvasOverlayCommand = (cmdName, aliasList, title, endpoint, stylesL
                 try {
                     avatarUrl = await conn.profile(who, 'image');
                 } catch {
-                    const label = encodeURIComponent(`ID: ${userNumber}`);
-                    avatarUrl = `https://lucide-api.vercel.app/api/avatar?text=${label}&bg=2c3e50&clr=ffffff&size=500`;
+                    const label = encodeURIComponent(`ID ${userNumber}`);
+                    avatarUrl = `https://ui-avatars.com/api/?name=${label}&background=2c3e50&color=ffffff&size=500`;
                 }
 
                 const processedImageUrl = `${endpoint}${encodeURIComponent(avatarUrl)}`;

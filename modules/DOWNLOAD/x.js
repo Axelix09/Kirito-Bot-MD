@@ -23,51 +23,47 @@ export const twitterDownloadModule = {
                 try {
                     if (m.react) await m.react("⏳");
 
-                    const token = ((Number(tweetId) / 1e15) * Math.PI)
-                        .toString(36)
-                        .replace(/(0+|\.)/g, '');
-
-                    const apiUrl = `https://cdn.syndication.twimg.com/tweet-result?id=${tweetId}&token=${token}&lang=en`;
+                    const apiUrl = `https://api.fxtwitter.com/status/${tweetId}`;
                     const res = await fetch(apiUrl, {
-                        headers: { 'User-Agent': 'Mozilla/5.0' }
+                        headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }
                     });
 
                     if (!res.ok) throw new Error(`La API de X respondió ${res.status}`);
                     const data = await res.json();
+                    const tweet = data?.tweet;
 
-                    if (data.__typename === 'TweetTombstone') {
+                    if (!tweet) {
                         if (m.react) await m.react("❌");
-                        return m.reply(`*ஐ Este tuit está restringido.*\n> Contenido sensible o requiere iniciar sesión.`);
+                        return m.reply(`*ஐ Este tuit está restringido o no existe.*\n> Puede requerir iniciar sesión o ser privado.`);
                     }
 
-                    const media = data.mediaDetails?.[0];
-                    if (!media || media.type !== 'video') {
+                    const media = tweet.media?.videos?.[0]
+                        || (tweet.media?.all || []).find(v => v?.type === 'video' || v?.type === 'gif');
+                    if (!media) {
                         if (m.react) await m.react("❌");
                         return m.reply(`*ஐ El tuit no contiene un video descargable.*`);
                     }
 
-                    const variants = media.video_info?.variants || [];
-                    const mp4s = variants
-                        .filter(v => v.content_type === 'video/mp4')
+                    const mp4s = (media.formats || [])
+                        .filter(v => v?.url && (v.container === 'mp4' || /\.mp4(\?|$)/i.test(v.url)))
                         .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
 
-                    if (!mp4s.length) {
+                    if (!mp4s.length && !media.url) {
                         if (m.react) await m.react("❌");
                         return m.reply(`*ஐ No se encontró una variante MP4.*`);
                     }
 
-                    const best = mp4s[0];
+                    const best = mp4s[0] || { url: media.url, bitrate: 0 };
                     const videoUrl = best.url;
 
-                    const authorName = data.user?.name || 'Desconocido';
-                    const authorHandle = data.user?.screen_name ? `@${data.user.screen_name}` : '';
-                    const tweetText = (data.text || 'Sin texto').slice(0, 200).replace(/\n/g, ' ');
-                    const durationMs = media.video_info?.duration_millis;
+                    const authorName = tweet.author?.name || 'Desconocido';
+                    const authorHandle = tweet.author?.screen_name ? `@${tweet.author.screen_name}` : '';
+                    const tweetText = (tweet.text || 'Sin texto').slice(0, 200).replace(/\n/g, ' ');
+                    const durationMs = media.duration ? Math.round(media.duration * 1000) : null;
                     const durationStr = durationMs
                         ? `${Math.floor(durationMs / 60000)}m ${Math.floor((durationMs % 60000) / 1000)}s`
                         : 'Desconocida';
-                    const aspect = media.video_info?.aspect_ratio;
-                    const resolutionHint = aspect ? `${aspect[0]}x${aspect[1]}` : 'No disponible';
+                    const resolutionHint = media.width && media.height ? `${media.width}x${media.height}` : 'No disponible';
                     const bitrateStr = best.bitrate ? `${Math.round(best.bitrate / 1000)} kbps` : 'No disponible';
 
                     const { path: videoFile, size } = await downloadMediaToFile(videoUrl, VIDEO_MAX_BYTES, { 'user-agent': 'Mozilla/5.0' });

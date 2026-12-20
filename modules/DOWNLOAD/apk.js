@@ -20,7 +20,14 @@ export const apkModule = {
                     const info = await apkInfo(found.pkg);
                     if (!info?.download) throw new Error('No se obtuvo el enlace del APK.');
 
-                    const { path: filePath, size } = await downloadMediaToFile(info.download, VIDEO_MAX_BYTES, { Referer: 'https://apkpure.net' });
+                    let descarga;
+                    try {
+                        descarga = await downloadMediaToFile(info.download, VIDEO_MAX_BYTES, { Referer: 'https://apkpure.net' });
+                    } catch (dlErr) {
+                        if (!info.downloadAlt) throw dlErr;
+                        descarga = await downloadMediaToFile(info.downloadAlt, VIDEO_MAX_BYTES);
+                    }
+                    const { path: filePath, size } = descarga;
                     await conn.sendMessage(m.chat, {
                         document: { url: filePath },
                         mimetype: 'application/vnd.android.package-archive',

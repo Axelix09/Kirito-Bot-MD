@@ -13,7 +13,9 @@ export const nsfwRuleCommand = {
 
                     await m.react('🕒');
 
-                    const url = `https://api.rule34.xxx/index.php?page=dapi&s=post&q=index&json=1&tags=${encodeURIComponent(text)}&user_id=5267539&api_key=dc12e2cb36b1bab5e941e7024bd2ac35dcdc9285bc047a4c99921bbfbc8ce5320b7f874de7e7e9ac23781ff9414f2cea88cb2e2cda77bfc36975576dc0fede0a`
+                    let tags = text.trim();
+                    if (!/rating:/i.test(tags)) tags += ' rating:explicit';
+                    const url = `https://gelbooru.com/index.php?page=dapi&s=post&q=index&json=1&limit=20&tags=${encodeURIComponent(tags)}&user_id=1917269&api_key=98f554258c88c44f4dd28ccde0c28f36682b2a992490ab35ebcc7baf7e196a86d7550b174bce577b8cc3f544e9b3ad0f6aeb09ad63bf89a9141cc3eddb6fbfd2`
 
                     const res = await fetch(url, { 
                         headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' } 
@@ -35,12 +37,13 @@ export const nsfwRuleCommand = {
                         return conn.reply(m.chat, `> ⚠️ Error al procesar datos del servidor. (Respuesta no válida)`, m);
                     }
 
-                    if (!Array.isArray(json) || json.length === 0) {
+                    const posts = Array.isArray(json?.post) ? json.post : (json?.post ? [json.post] : []);
+                    if (!posts.length) {
                         await m.react('✖️');
                         return conn.reply(m.chat, `《✧》 No se encontraron resultados para: ${text}`, m);
                     }
 
-                    const target = json[Math.floor(Math.random() * json.length)];
+                    const target = posts[Math.floor(Math.random() * posts.length)];
                     const media = target.file_url || target.sample_url;
                     if (!media) throw new Error('No se encontró URL de archivo en el resultado.');
 
