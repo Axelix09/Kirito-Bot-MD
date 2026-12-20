@@ -1,6 +1,7 @@
 import { jidNormalizedUser } from '@whiskeysockets/baileys';
 
 const HANDLED_MAX = 500;
+const MESSAGE_MAX_AGE = 15000;
 const handled = new Set();
 
 const log = (...args) => console.info('[antistatus]', ...args);
@@ -97,10 +98,13 @@ export function observeAntiStatus(conn) {
     conn.ev.on('messages.upsert', async (upsert) => {
         const list = upsert?.messages;
         if (!Array.isArray(list) || !list.length) return;
+        if (upsert.type === 'append') return;
 
         for (const msg of list) {
             try {
                 if (!msg?.message || msg.key?.fromMe) continue;
+                const ts = (msg.messageTimestamp?.low || msg.messageTimestamp || 0) * 1000;
+                if (ts > 0 && Date.now() - ts > MESSAGE_MAX_AGE) continue;
 
                 const chatJid = msg.key?.remoteJid;
                 if (!chatJid || !chatJid.endsWith('@g.us')) continue;

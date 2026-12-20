@@ -13,6 +13,7 @@ import { initButtons } from '../../src/utils/buttons.js';
 import { initGlobals } from '../../src/utils/globals.js';
 import { smsg } from '../serializer.js';
 import { handlerQueue, isLikelyCommand, withTimeout } from '../limiter.js';
+import { getCachedGroupMetadata } from '../../src/utils/group-cache.js';
 
 const {
     makeWASocket,
@@ -295,8 +296,10 @@ export async function startSubBot(m, conn, id, opts = {}) {
 
     const version = await getVersion();
     let sock;
+    const sockHolder = { conn: null };
     try {
         sock = makeWASocket({
+            cachedGroupMetadata: (jid) => getCachedGroupMetadata(sockHolder.conn, jid),
             auth: {
                 creds: state.creds,
                 keys: makeCacheableSignalKeyStore(state.keys, silentLogger, createKeyCache(SUBBOT_KEY_CACHE_MAX)),
@@ -322,6 +325,7 @@ export async function startSubBot(m, conn, id, opts = {}) {
         sock._startedAt = Date.now();
         sock.isMain = false;
         sock._isOpen = false;
+        sockHolder.conn = sock;
     } catch (e) {
         console.error(chalk.red(`┃ [SUB-BOT] ${id} error socket: ${e?.message || e}`));
         releaseLock(id);
@@ -403,6 +407,7 @@ export async function startSubBot(m, conn, id, opts = {}) {
 
     sock.ev.on('messages.upsert', (chatUpdate) => {
         if (!sock._isOpen || !chatUpdate?.messages?.length) return;
+        if (chatUpdate.type === 'append') return;
         const now = Date.now();
         if (now - sock._startedAt < STARTUP_GUARD_MS) return;
 

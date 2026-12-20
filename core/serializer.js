@@ -1,5 +1,6 @@
 import { jidNormalizedUser, getContentType, downloadContentFromMessage, generateWAMessageFromContent, prepareWAMessageMedia, generateWAMessage, jidDecode } from '@whiskeysockets/baileys';
 import { getRealJid } from './identifier.js';
+import { getCachedGroupMetadata } from '../src/utils/group-cache.js';
 import fs from 'fs';
 import { Buffer } from 'buffer';
 import axios from 'axios';
@@ -145,7 +146,7 @@ const initConn = (conn) => {
         const originalGroupMetadata = conn.groupMetadata.bind(conn);
         conn.groupMetadataRaw = originalGroupMetadata;
         conn.groupMetadata = async (jid) => {
-            const metadata = await originalGroupMetadata(jid).catch(() => null);
+            const metadata = await getCachedGroupMetadata(conn, jid).catch(() => null);
             if (metadata && Array.isArray(metadata.participants)) {
                 if (metadata.ownerPn) metadata.owner = metadata.ownerPn;
                 if (metadata.subjectOwnerPn) metadata.subjectOwner = metadata.subjectOwnerPn;

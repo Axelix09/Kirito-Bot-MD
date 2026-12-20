@@ -301,8 +301,7 @@ export async function message(m, chatUpdate) {
     if (!m.isGroup && currentChatJid === botJid) return;
 
     const mTimestamp = (m.messageTimestamp?.low || m.messageTimestamp || 0) * 1000;
-    const isViewOnceMsg = !!m.isViewOnce || !!m.key?.isViewOnce || !!m.msg?.viewOnce;
-    if (!isViewOnceMsg && mTimestamp > 0 && (Date.now() - mTimestamp > MESSAGE_MAX_AGE)) return;
+    if (mTimestamp > 0 && (Date.now() - mTimestamp > MESSAGE_MAX_AGE)) return;
 
     const sender = m.sender || '';
     if (!sender.endsWith('@s.whatsapp.net') && !sender.endsWith('@lid') && !sender.endsWith('@newsletter')) return;

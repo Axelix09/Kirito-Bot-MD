@@ -1,6 +1,10 @@
 import { generateWAMessageFromContent, prepareWAMessageMedia } from '@whiskeysockets/baileys';
 import axios from 'axios';
 
+const isRateLimit = (error) => /rate-overlimit|rate limit|429/i.test(String(error?.message || error || ''));
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export function initButtons(conn) {
     conn.sendButtonMessage = async (jid, text = '', buttons = [], opts = {}) => {
         try {
@@ -104,9 +108,23 @@ export function initButtons(conn) {
                 additionalNodes.push({ tag: 'bot', attrs: { biz_bot: '1' } });
             }
 
-            return await conn.relayMessage(jid, waMsg.message, { messageId: waMsg.key.id, additionalNodes });
+            let lastError = null;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    return await conn.relayMessage(jid, waMsg.message, { messageId: waMsg.key.id, additionalNodes });
+                } catch (error) {
+                    lastError = error;
+                    if (!isRateLimit(error) || attempt === 2) break;
+                    await sleep(1200 * (attempt + 1));
+                }
+            }
+            throw lastError;
         } catch (error) {
-            console.error("Error crítico en sendButtonMessage:", error);
+            if (isRateLimit(error)) {
+                console.warn('sendButtonMessage: rate-overlimit, reintentos agotados');
+            } else {
+                console.error("Error crítico en sendButtonMessage:", error);
+            }
             throw error;
         }
     };

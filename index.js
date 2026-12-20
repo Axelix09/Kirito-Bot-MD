@@ -16,6 +16,7 @@ import { cacheManager } from './core/cache.js';
 import { observeEvents } from './core/event/detect.js';
 import { initPreview } from './src/utils/preview-link.js';
 import { initButtons } from './src/utils/buttons.js';
+import { getCachedGroupMetadata } from './src/utils/group-cache.js';
 import { initGlobals } from './src/utils/globals.js';
 import { printBanner, log, ask, pairingCard, onlineCard } from './src/utils/kirito-ui.js';
 import { initSerbotBridge, updateMainConn, loadSubBots } from './core/s/serbot-bridge.js';
@@ -192,8 +193,11 @@ if (!state.creds.registered) {
     pairingNumber = String(await ask('Número del bot con código de país (ej: 51999999999)') || '').replace(/\D/g, '');
 }
 
-const buildSocketOptions = (authState) => ({
+const mainConnHolder = { conn: null };
+
+const buildSocketOptions = (authState, holder = mainConnHolder) => ({
     ...(version && { version }),
+    cachedGroupMetadata: (jid) => getCachedGroupMetadata(holder.conn, jid),
     logger: silentLogger,
     printQRInTerminal: false,
     browser: ['Ubuntu', 'Chrome', '124.0.0.0'],
@@ -232,7 +236,8 @@ const setupPairing = (sock) => {
     setTimeout(request, 6000);
 };
 
-global.conn = makeWASocket(buildSocketOptions(state));
+mainConnHolder.conn = makeWASocket(buildSocketOptions(state, mainConnHolder));
+global.conn = mainConnHolder.conn;
 initPreview(global.conn);
 initButtons(global.conn);
 initGlobals(global.conn);
@@ -243,9 +248,7 @@ setupPairing(global.conn);
 
 global._reconnectAttempts = 0;
 let _authFailedAttempts = 0;
-let _disableMainBot = false;
 const MAX_RECONNECT_DELAY = 60000;
-const MAX_RECONNECT_ATTEMPTS = 50;
 let _reconnectTimer = null;
 let _isReconnecting = false;
 
@@ -278,16 +281,10 @@ await loadCoreRouter();
 watch(path.join(process.cwd(), 'core/message.js'), debounce(loadCoreRouter, 300));
 
 global.reload = async function (restatConn) {
-    if (_disableMainBot) return;
     if (startingLocks.has('main')) return;
     if (_isReconnecting && restatConn) return;
 
     if (restatConn) {
-        if (global._reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
-            log.fail('Máximo de reintentos alcanzado. Deteniendo.');
-            _disableMainBot = true;
-            return;
-        }
         startingLocks.add('main');
         _isReconnecting = true;
         try {
@@ -303,7 +300,8 @@ global.reload = async function (restatConn) {
         await deepCleanSession();
         await new Promise((r) => setTimeout(r, 500));
         const { state: newState, saveCreds: newSaveCreds } = await useMultiFileAuthState(sessionDir);
-        global.conn = makeWASocket(buildSocketOptions(newState));
+        mainConnHolder.conn = makeWASocket(buildSocketOptions(newState, mainConnHolder));
+        global.conn = mainConnHolder.conn;
         initPreview(global.conn);
         initButtons(global.conn);
         initGlobals(global.conn);
@@ -320,15 +318,13 @@ global.reload = async function (restatConn) {
     global.conn.ev.on('messages.upsert', (chatUpdate) => {
         const list = chatUpdate?.messages;
         if (!list?.length) return;
+        if (chatUpdate.type === 'append') return;
         const now = Date.now();
-        const isAppend = chatUpdate.type === 'append';
 
         for (const msg of list) {
             if (!msg) continue;
-            if (isAppend) {
-                const ts = (msg.messageTimestamp?.low || msg.messageTimestamp || 0) * 1000;
-                if (ts > 0 && now - ts > MESSAGE_MAX_AGE) continue;
-            }
+            const ts = (msg.messageTimestamp?.low || msg.messageTimestamp || 0) * 1000;
+            if (ts > 0 && now - ts > MESSAGE_MAX_AGE) continue;
 
             handlerQueue(async () => {
                 try {
@@ -360,12 +356,7 @@ global.reload = async function (restatConn) {
 
             if (isRegistered && (reason === DisconnectReason.loggedOut || reason === 401 || reason === 403)) {
                 _authFailedAttempts++;
-                log.fail(`Fallo de autenticación (${_authFailedAttempts}/2)`);
-                if (_authFailedAttempts >= 2) {
-                    _disableMainBot = true;
-                    log.fail('Bot deshabilitado permanentemente.');
-                    return;
-                }
+                log.warn(`Fallo de autenticación (${_authFailedAttempts}). Se reintentará la conexión.`);
             }
 
             if (_reconnectTimer) { clearTimeout(_reconnectTimer); _reconnectTimer = null; }
