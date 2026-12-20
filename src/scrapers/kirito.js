@@ -393,28 +393,87 @@ export async function spotifyDl(url, limit = 10) {
     return items;
 }
 
-export async function spotifySearchText(query, limit = 1) {
-    const { data: tokenData } = await axios.get('https://open.spotify.com/get_access_token', {
-        params: { reason: 'transport', productType: 'embed' },
-        headers: { 'User-Agent': UA },
-        timeout: 12000
-    });
-    const token = tokenData?.accessToken;
-    if (!token) throw new Error('SPOTIFY_TOKEN_UNAVAILABLE');
+const SPOTIFY_PATHFINDER = 'https://api-partner.spotify.com/pathfinder/v1/query';
+const SPOTIFY_EMBED_URL = 'https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT';
+const SPOTIFY_SEARCH_HASH = 'eff59fa0a3d026b88b56fddbcf4bdfa16a186b8175a5c1a358c072e053c2e5b0';
+const SPOTIFY_TOKEN_TTL = 55 * 60 * 1000;
+let _spotifyToken = null;
+let _spotifyTokenExp = 0;
+let _spotifyTokenPromise = null;
 
-    const { data } = await axios.get('https://api-partner.spotify.com/pathfinder/v1/query', {
-        params: {
-            operationName: 'searchTracks',
-            variables: JSON.stringify({ searchTerm: String(query || '').trim(), offset: 0, limit, numberOfTopResults: limit }),
-            extensions: JSON.stringify({ persistedQuery: { version: 1, sha256Hash: 'eff59fa0a3d026b88b56fddbcf4bdfa16a186b8175a5c1a358c072e053c2e5b0' } })
+async function obtenerTokenSpotify(force = false) {
+    if (!force && _spotifyToken && Date.now() < _spotifyTokenExp) return _spotifyToken;
+    if (_spotifyTokenPromise) return _spotifyTokenPromise;
+    _spotifyTokenPromise = (async () => {
+        const { data: html } = await axios.get(SPOTIFY_EMBED_URL, {
+            headers: {
+                'User-Agent': UA,
+                Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8'
+            },
+            timeout: 12000,
+            responseType: 'text'
+        });
+        const match = String(html || '').match(/"accessToken"\s*:\s*"([^"]+)"/);
+        if (!match?.[1]) throw new Error('SPOTIFY_TOKEN_UNAVAILABLE');
+        _spotifyToken = match[1];
+        _spotifyTokenExp = Date.now() + SPOTIFY_TOKEN_TTL;
+        return _spotifyToken;
+    })().finally(() => { _spotifyTokenPromise = null; });
+    return _spotifyTokenPromise;
+}
+
+async function buscarSpotifyConToken(token, query, limit) {
+    const { data } = await axios.post(SPOTIFY_PATHFINDER, {
+        variables: {
+            searchTerm: String(query || '').trim(),
+            offset: 0,
+            limit: Math.max(limit, 10),
+            numberOfTopResults: Math.max(1, Math.min(limit, 10)),
+            includeAudiobooks: false,
+            includePreReleases: true,
+            includeAlbumPreReleases: false,
+            includeAuthors: false,
+            includeEpisodeContentRatingsV2: false
         },
-        headers: { Authorization: `Bearer ${token}`, 'User-Agent': UA },
+        operationName: 'searchDesktop',
+        extensions: { persistedQuery: { version: 1, sha256Hash: SPOTIFY_SEARCH_HASH } }
+    }, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json;charset=UTF-8',
+            Accept: 'application/json',
+            Referer: 'https://open.spotify.com/',
+            Origin: 'https://open.spotify.com',
+            'app-platform': 'WebPlayer',
+            'User-Agent': UA
+        },
         timeout: 12000
     });
+    return data?.data?.searchV2?.tracksV2?.items || [];
+}
 
-    const items = data?.data?.searchV2?.tracksV2?.items || [];
+export async function spotifySearchText(query, limit = 1) {
+    const q = String(query || '').trim();
+    if (!q) throw new Error('La búsqueda no puede estar vacía');
+    const n = Math.max(1, Math.min(Number(limit) || 1, 50));
+    let token = await obtenerTokenSpotify();
+    let items;
+    try {
+        items = await buscarSpotifyConToken(token, q, n);
+    } catch (e) {
+        if (e.response?.status === 401) {
+            _spotifyToken = null;
+            _spotifyTokenExp = 0;
+            token = await obtenerTokenSpotify(true);
+            items = await buscarSpotifyConToken(token, q, n);
+        } else {
+            throw e;
+        }
+    }
     return items.map((it) => {
-        const d = it.item?.data || {};
+        const d = it.item?.data || it.data || {};
+        const id = (d.uri || '').replace('spotify:track:', '') || d.id || null;
         return {
             title: d.name || 'Desconocido',
             artist: (d.artists?.items || []).map((a) => a.profile?.name).filter(Boolean).join(', ') || 'Desconocido',
@@ -422,7 +481,7 @@ export async function spotifySearchText(query, limit = 1) {
             duration: d.duration?.totalSeconds ? `${Math.floor(d.duration.totalSeconds / 60)}:${String(d.duration.totalSeconds % 60).padStart(2, '0')}` : '-',
             year: (d.albumOfTrack?.releaseYear || d.albumOfTrack?.releaseDate?.year || '') + '',
             image: d.albumOfTrack?.coverArt?.sources?.at(-1)?.url || null,
-            link: d.uri ? `https://open.spotify.com/track/${d.uri.split(':')[2]}` : null
+            link: id ? `https://open.spotify.com/track/${id}` : null
         };
-    }).filter((it) => it.link);
+    }).filter((it) => it.link).slice(0, n);
 }

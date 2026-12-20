@@ -65,6 +65,17 @@ async function fetchLectulandia(endpoint) {
         }
       }
     } catch {}
+
+    try {
+      const resJina = await axios.get(`https://r.jina.ai/${targetUrl}`, {
+        headers: { 'x-return-format': 'html', 'User-Agent': UA },
+        timeout: 20000,
+        validateStatus: () => true
+      });
+      if (resJina.status === 200 && typeof resJina.data === 'string' && resJina.data.length > 1000 && resJina.data.includes('<html')) {
+        return { data: resJina.data, base };
+      }
+    } catch {}
   }
 
   throw new Error('No se pudo conectar con Lectulandia. Intenta de nuevo más tarde.');

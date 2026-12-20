@@ -1,4 +1,8 @@
+import fsp from 'node:fs/promises';
 import { spotifyDl, spotifySearchText } from '../../src/scrapers/kirito.js';
+import { AUDIO_MAX_BYTES, downloadMediaToFile } from '../../src/utils/kirito-media.js';
+
+const limpiarNombre = (v) => String(v || '').replace(/[\\/:*?"<>|]/g, '').trim();
 
 export const spotifyDownloadModule = {
     category: 'descargas',
@@ -58,12 +62,20 @@ export const spotifyDownloadModule = {
                     const pista = pistas[0];
 
                     if (pista?.url) {
-                        await conn.sendMessage(m.chat, {
-                            document: { url: pista.url },
-                            mimetype: 'audio/mpeg',
-                            fileName: `${pista.title || trackInfo.title}.mp3`
-                        }, { quoted: m });
-                        await m.react('✅');
+                        let filePath = null;
+                        try {
+                            const dl = await downloadMediaToFile(pista.url, AUDIO_MAX_BYTES);
+                            filePath = dl.path;
+                            const nombre = [limpiarNombre(pista.title || trackInfo.title), limpiarNombre(pista.artist || trackInfo.artist)].filter(Boolean).join(' - ') || 'spotify';
+                            await conn.sendMessage(m.chat, {
+                                document: { url: filePath },
+                                mimetype: 'audio/mpeg',
+                                fileName: `${nombre.slice(0, 100)}.mp3`
+                            }, { quoted: m });
+                            await m.react('✅');
+                        } finally {
+                            if (filePath) await fsp.rm(filePath, { force: true }).catch(() => {});
+                        }
                     } else {
                         await m.react('✖️');
                         m.reply('> ⚔ ERROR: No se pudo generar el enlace de descarga.');
@@ -71,7 +83,7 @@ export const spotifyDownloadModule = {
 
                 } catch (e) {
                     await m.react('✖️');
-                    m.reply(`> ⚔ Lo siento no se pudo descargar el archivo`);
+                    m.reply(`> ⚔ Lo siento no se pudo descargar el archivo\n> ${String(e?.message || '').slice(0, 120)}`);
                 }
             }
         }
